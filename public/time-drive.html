@@ -144,6 +144,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @media(max-width:860px){.cab{grid-template-columns:minmax(0,1fr)}.modes{order:-2}.drivers{order:-1}.mlist,.dlist{grid-template-columns:repeat(3,minmax(0,1fr))}.drv{flex-direction:row;justify-content:center;gap:8px;padding:6px}.drv canvas{width:36px;height:42px}.drv span{display:none}.soon{display:none}.mode{min-height:64px;padding:8px 10px}.mode span{font-size:16px}}
 @media(max-width:600px){.mode{min-height:48px;justify-content:center;align-items:center}.mode span{display:none}}
+@media(max-width:600px){.drv{flex-direction:column;gap:4px;padding:6px 4px}.drv b{display:block;max-width:100%;font-size:clamp(7px,2.4vw,10px);letter-spacing:0;text-align:center;overflow-wrap:anywhere}.mode b{font-size:clamp(8px,2.6vw,11px);max-width:100%;overflow-wrap:anywhere}}
 @media(max-width:420px){.mode b{font-size:10px}}
 @media(max-width:600px){.dash{grid-template-columns:1fr 1fr}.dash .g:last-child{grid-column:1/-1}.how{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.win,.word.done,.stamp.new,.cover.bump{animation:none}.pbar i,.cbar i{transition:none}}
