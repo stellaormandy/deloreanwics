@@ -17,7 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);font:20px/1.4 "VT323",monospace;overflow-x:clip;
   background-image:radial-gradient(#1a2347 1.5px,transparent 1.5px);background-size:18px 18px}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(4vw,14px)}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(4vw,14px)}
 .logo{text-align:center;margin:0 0 14px}
 .logo h1{display:inline-block;margin:0;background:none!important;font:clamp(28px,7vw,60px)/1.1 "Press Start 2P",monospace;letter-spacing:2px;
   background:linear-gradient(180deg,#ffffff 0%,#d9f3ff 38%,#6f8fe0 50%,#2a3f8f 54%,#bfe8ff 72%,#ffffff 100%);
@@ -84,6 +84,21 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .up[hidden],.passoff[hidden]{display:none}
 .passoff{margin:8px auto 0;max-width:60ch;text-align:center;font-size:18px;color:#8f9cc4}
 .up input{position:absolute;opacity:0;width:1px;height:1px}
+/* settings */
+.gear{position:absolute;top:clamp(12px,2.5vw,24px);right:max(4vw,14px);z-index:3;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:2px solid #3a4a7a;border-radius:8px;background:#151b33;color:var(--ink);font:11px "Press Start 2P",monospace;cursor:pointer}
+.gear:disabled{opacity:.45;cursor:default}
+.gear svg{width:18px;height:18px;shape-rendering:crispEdges}
+.gear:focus-visible,.sclose:focus-visible,.slider:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.sets{position:absolute;top:calc(clamp(12px,2.5vw,24px) + 52px);right:max(4vw,14px);z-index:4;width:min(340px,calc(100vw - 28px));padding:16px 18px;background:#151b33;border:3px solid var(--pink);border-radius:10px;box-shadow:6px 6px 0 #05070f}
+.sets[hidden]{display:none}
+.sets h2{margin:0 0 12px;font:13px/1.4 "Press Start 2P",monospace;color:var(--sun)}
+.slabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px}
+.slabel b{font:12px "Press Start 2P",monospace;font-weight:400;color:var(--sun)}
+.slider{width:100%;height:44px;margin:4px 0 0;accent-color:var(--pink);cursor:pointer}
+.sticks{display:flex;justify-content:space-between;font-size:15px;color:#8f9cc4;margin-top:-6px}
+.sdesc{margin:10px 0 14px;font-size:18px;line-height:1.2;color:#c9d6ff}
+.sclose{min-height:44px;padding:0 16px;border:3px solid #2b1b33;border-radius:6px;background:var(--sun);color:#2b1b33;font:12px "Press Start 2P",monospace;cursor:pointer;box-shadow:3px 3px 0 #05070f}
+@media(max-width:600px){.gear span{display:none}.gear{padding:0 10px}.logo h1 img{width:min(340px,calc(100vw - 150px))}}
 /* locations */
 .locs{margin-top:22px}
 .lhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
@@ -173,6 +188,15 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 </head>
 <body>
 <div class="wrap">
+  <button class="gear" id="gear" aria-expanded="false" aria-controls="sets"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="2" fill="#ffc21a"/><rect x="5" y="10" width="2" height="2" fill="#ffc21a"/><rect x="0" y="5" width="2" height="2" fill="#ffc21a"/><rect x="10" y="5" width="2" height="2" fill="#ffc21a"/><rect x="1" y="1" width="2" height="2" fill="#ffc21a"/><rect x="9" y="1" width="2" height="2" fill="#ffc21a"/><rect x="1" y="9" width="2" height="2" fill="#ffc21a"/><rect x="9" y="9" width="2" height="2" fill="#ffc21a"/><rect x="3" y="2" width="6" height="8" fill="#ffc21a"/><rect x="2" y="3" width="8" height="6" fill="#ffc21a"/><rect x="5" y="5" width="2" height="2" fill="#151b33"/></svg><span>SETTINGS</span></button>
+  <div class="sets" id="sets" role="dialog" aria-labelledby="setsh" hidden>
+    <h2 id="setsh">SETTINGS</h2>
+    <label class="slabel" for="diff">Difficulty <b id="diffname">NORMAL</b></label>
+    <input class="slider" id="diff" type="range" min="0" max="4" step="1" value="2">
+    <div class="sticks" aria-hidden="true"><span>Easier</span><span>Harder</span></div>
+    <p class="sdesc" id="diffdesc"></p>
+    <button class="sclose" id="sclose">DONE</button>
+  </div>
   <div class="logo"><h1><img src="fact-to-the-future-logo-pixel.png" alt="Fact to the Future" width="678" height="240"></h1><span class="tag">AN 80s TIME MACHINE</span></div>
 
   <div class="cab">
@@ -266,7 +290,43 @@ const MODES = {
            how:'Words from a chill sentence appear one at a time under the modes. Type each one as fast as you can for 10 seconds.', max:100*5/60, win:2, dur:10000}
 };
 const dur = () => MODES[mode].dur || 5000;
+// Difficulty (Settings). m scales how fast "flat out" is, so a slow trackpad can set it easier.
+// Wiggle gets the full change; Click and Word get half of it. Word mode also swaps sentence sets.
+const DIFF = [
+  {name:'SUPER EASY', m:.5,  pool:'easy',   desc:'Great for slow trackpads. Short, simple words in Word mode.'},
+  {name:'EASY',       m:.75, pool:'easy',   desc:'A gentler dial. Short, simple words in Word mode.'},
+  {name:'NORMAL',     m:1,   pool:'normal', desc:'The standard time machine.'},
+  {name:'HARD',       m:1.35,pool:'hard',   desc:'You need to go faster to reach the past. Longer words in Word mode.'},
+  {name:'EXPERT',     m:1.8, pool:'hard',   desc:'For very sensitive trackpads and speed typists. Longer words in Word mode.'}
+];
+let diff = 2;
+try { const d = parseInt(localStorage.getItem('ftf-diff'), 10); if (d >= 0 && d < DIFF.length) diff = d; } catch (e) {}
+const maxOf = k => MODES[k].max * (k === 'wiggle' ? DIFF[diff].m : 1 + (DIFF[diff].m - 1) * .5);
 // Chill sentences for Word mode: lowercase, no punctuation, short words. Add your own!
+const EASY_SENTENCES = [
+  'the sun is up and the sea is calm',
+  'a cat naps in the warm sun',
+  'we ate pie by the fire',
+  'my dog can run so fast',
+  'it is a good day to go out',
+  'the sky is pink and gold',
+  'we sat on a log by the lake',
+  'rain on the roof is nice',
+  'the owl hoots at the moon',
+  'a bee buzz by the red rose'
+];
+const HARD_SENTENCES = [
+  'wonderful afternoons drifting beneath lavender skies',
+  'comfortable blankets surround the crackling fireplace',
+  'gentle thunderstorms rolling across peaceful countryside',
+  'neighbourhood gardens blossomed throughout springtime',
+  'travellers wandered through magnificent ancient libraries',
+  'everybody celebrated underneath sparkling fireworks',
+  'chocolate croissants accompanied delightful conversations',
+  'photographers captured breathtaking mountain sunrises',
+  'astronomers discovered mysterious shimmering galaxies',
+  'lighthouses illuminated the tranquil harbour evenings'
+];
 const SENTENCES = [
   'the sun is warm and the tea is ready',
   'a soft breeze moves through the tall grass',
@@ -475,7 +535,7 @@ $('screen').addEventListener('pointerdown', e => {
   if (mode === 'click' && phase === 'idle' && !popupOpen()){ e.preventDefault(); start(); }   // the window listener then counts this click
 });
 addEventListener('keydown', e => {
-  const typingElsewhere = e.target.closest && e.target.closest('input, textarea, select');
+  const typingElsewhere = e.target.closest && e.target.closest('input, textarea, select, #sets');
   // Word mode quick start: any letter key starts the drive and becomes the first letter typed
   if (mode === 'word' && phase === 'idle' && !popupOpen() && !typingElsewhere && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey){
     e.preventDefault(); start(); return;
@@ -488,11 +548,13 @@ addEventListener('keydown', e => {
 let words = [], wi = 0, done = [];
 const tin = $('tin');
 function newSentence(){
-  let sIdx; do { sIdx = Math.floor(Math.random() * SENTENCES.length); } while (SENTENCES.length > 1 && SENTENCES[sIdx] === words.join(' '));
-  words = SENTENCES[sIdx].split(' '); wi = 0; done = [];
+  const POOL = DIFF[diff].pool === 'easy' ? EASY_SENTENCES : DIFF[diff].pool === 'hard' ? HARD_SENTENCES : SENTENCES;
+  let sIdx; do { sIdx = Math.floor(Math.random() * POOL.length); } while (POOL.length > 1 && POOL[sIdx] === words.join(' '));
+  words = POOL[sIdx].split(' '); wi = 0; done = [];
 }
 function drawWord(fresh){
   const w = words[wi] || '', typed = tin.value.trimStart().toLowerCase(), el = $('word');
+  el.style.fontSize = w.length > 10 ? '26px' : w.length > 8 ? '30px' : '';
   el.replaceChildren(...[...w].map((ch, i) => {
     const sp = document.createElement('span'); sp.textContent = ch;
     if (i < typed.length) sp.className = typed[i] === ch ? 'ok' : 'bad';
@@ -535,7 +597,7 @@ function setMode(m){
   if (mode === 'word') resetTyper();
 }
 $('mlist').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) { setMode(b.dataset.m); $('mlist').querySelector(`[data-m="${b.dataset.m}"]`).focus(); } });
-const lockModes = on => document.querySelectorAll('.mode,.drv').forEach(b => b.disabled = on);
+const lockModes = on => document.querySelectorAll('.mode,.drv,#diff,#gear').forEach(b => b.disabled = on);
 
 setMode(mode);
 
@@ -579,7 +641,24 @@ $('snd').addEventListener('click', e => {
 $('snd').addEventListener('pointerdown', e => e.stopPropagation());
 drawSnd();
 
+function drawDiff(){
+  $('diff').value = diff; $('diffname').textContent = DIFF[diff].name; $('diffdesc').textContent = DIFF[diff].desc;
+  $('diff').setAttribute('aria-valuetext', DIFF[diff].name.toLowerCase());
+}
+$('diff').addEventListener('input', () => {
+  diff = +$('diff').value; drawDiff();
+  try { localStorage.setItem('ftf-diff', diff); } catch (e) {}
+  if (mode === 'word' && phase === 'idle') resetTyper();   // new sentences for the new difficulty
+});
+const openSets = on => { $('sets').hidden = !on; $('gear').setAttribute('aria-expanded', on); if (on) $('diff').focus(); };
+$('gear').addEventListener('click', e => { e.stopPropagation(); openSets($('sets').hidden); });
+$('sclose').addEventListener('click', () => { openSets(false); $('gear').focus(); });
+document.addEventListener('pointerdown', e => { if (!$('sets').hidden && !e.target.closest('#sets, #gear')) openSets(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sets').hidden) { openSets(false); $('gear').focus(); } });
+drawDiff();
+
 function start(){
+  openSets(false);
   engineStart();
   phase = 'drive'; startT = performance.now(); total = 0; samples = [];
   document.body.classList.add('driving'); lockModes(true);
@@ -593,7 +672,7 @@ function start(){
 }
 function finish(){
   if (mode === 'word'){ total += correctPrefix(); tin.disabled = true; tin.blur(); $('tlabel').textContent = 'Time!'; }
-  const rate = total / (dur() / 1000), t = rate / MODES[mode].max;
+  const rate = total / (dur() / 1000), t = rate / maxOf(mode);
   const f = pick(t);                                // no random wobble: the postcard always matches the gauge
   $('dest').textContent = fmtYear(f.y);
   phase = 'warp'; warpT = performance.now();
@@ -992,7 +1071,7 @@ function frame(t){
   const M = MODES[mode];
   samples = samples.filter(s => t - s.t < M.win * 1000);
   live += ((samples.reduce((a,s) => a + s.d, 0) / M.win) - live) * .2;
-  const lt = live / M.max;
+  const lt = live / maxOf(mode);
 
   let world = 0;
   if (phase === 'drive'){
@@ -1000,7 +1079,7 @@ function frame(t){
     world = 25 + lt * 375;
     wheelA += dt * (3 + lt * 50);
     $('fuel').style.transform = `scaleX(${Math.max(0, 1 - el / dur())})`;
-    $('dest').textContent = fmtYear(pick(total / Math.max(.4, el / 1000) / M.max).y);
+    $('dest').textContent = fmtYear(pick(total / Math.max(.4, el / 1000) / maxOf(mode)).y);
     if (el >= dur()) finish();
   } else if (phase === 'warp'){
     world = 400; wheelA += dt * 60;

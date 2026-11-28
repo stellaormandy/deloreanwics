@@ -26,6 +26,7 @@ A cute pixel-art time machine built for **WICS Hack to the Future**. Press start
 | **4. Postcard** | A pop-up shows a fun fact from that year. Hit **DRIVE AGAIN** to keep travelling. |
 | **5. Passport** | Every new year you land on gets stamped into your **time-travel passport** under the game. Collect them all, and click any stamp to reread its postcard. |
 | **6. Locations** | Every **10 stamps** unlocks a new place to drive, picked under the game. The locations stay secret (**???**) until you are next in line to unlock them. Each one works by day and by night. |
+| **⚙️ Settings** | The **SETTINGS** button in the top-right corner has a **difficulty slider** (Super easy → Expert). Trackpads differ a lot, so if yours makes it hard to go far back, slide it easier. Harder settings also use sentences with longer words in Word mode. |
 
 ---
 
