@@ -131,6 +131,13 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .ttl{font:clamp(12px,2.6vw,15px)/1.5 "Press Start 2P",monospace;color:#d9480f;margin:0 0 10px}
 .kick{margin:0 0 12px;font-size:19px;color:#4a5578}
 .fact{font-size:22px;line-height:1.28;margin:0 0 16px}
+.snd{position:absolute;top:8px;right:8px;min-height:36px;padding:0 10px;border:2px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(8,11,23,.7);color:#fff;font:10px "Press Start 2P",monospace;cursor:pointer}
+.snd[aria-pressed=false]{color:#8f9cc4;border-color:#3a4a7a}
+.snd:focus-visible,.share:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.share{min-height:48px;padding:0 18px;border:3px solid #2b1b33;border-radius:6px;background:var(--sun);font:13px "Press Start 2P",monospace;color:#2b1b33;cursor:pointer;box-shadow:3px 3px 0 #2b1b33}
+.copybox{width:100%;margin-top:12px;min-height:110px;padding:8px;border:2px solid #2b1b33;border-radius:6px;font:16px/1.3 "VT323",monospace;color:#2b1b33;background:#fff}
+.copybox[hidden]{display:none}
 .again{min-height:48px;padding:0 18px;border:3px solid #2b1b33;border-radius:6px;background:var(--mint);font:13px "Press Start 2P",monospace;color:#2b1b33;cursor:pointer;box-shadow:3px 3px 0 #2b1b33}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @media(max-width:860px){.cab{grid-template-columns:minmax(0,1fr)}.modes{order:-2}.drivers{order:-1}.mlist,.dlist{grid-template-columns:repeat(3,minmax(0,1fr))}.drv{flex-direction:row;justify-content:center;gap:8px;padding:6px}.drv canvas{width:36px;height:42px}.drv span{display:none}.soon{display:none}.mode{min-height:64px;padding:8px 10px}.mode span{font-size:16px}}
@@ -154,6 +161,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <div class="screen" id="screen">
       <canvas id="c" width="192" height="108" aria-label="Pixel art car on a road under an 80s sunset"></canvas>
       <div class="prompt" id="prompt">PRESS START</div>
+      <button class="snd" id="snd" aria-pressed="true">SOUND ON</button>
     </div>
     <div class="dash">
       <div class="g"><small>Speed</small><b id="spd">0 km/h</b></div>
@@ -206,7 +214,8 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
       <p class="kick" id="kick"></p>
       <p class="note" id="note"></p>
       <p class="fact" id="fact"></p>
-      <button class="again" id="again">DRIVE AGAIN</button>
+      <div class="btns"><button class="again" id="again">DRIVE AGAIN</button><button class="share" id="share">SHARE</button></div>
+      <textarea class="copybox" id="copybox" readonly hidden aria-label="Postcard text to copy"></textarea>
     </div>
   </div>
 </div>
@@ -342,13 +351,15 @@ document.getElementById('file').addEventListener('change', e => {
     catch (err) { document.getElementById('src').textContent = `Couldn't read ${file.name}. ${err.message}`; }
   });
 });
-// speed (px/s) -> how many years back (linear across the timeline) -> nearest fact
+// speed -> fact. Facts are sorted newest to oldest and each one gets an equal slice of the dial,
+// so every postcard is reachable. HARD curves the dial: going a little faster moves you a little
+// further back at first, but the oldest facts need a real flat-out effort. Bigger HARD = harder.
+const HARD = 1.8;
 const pick = (t, jitter=0) => {
-  t = Math.min(1, t);
-  const target = NEWEST - t * (NEWEST - OLDEST) + jitter * Math.max(1, (NEWEST - OLDEST) / 70);
-  let best = FACTS[0], bd = 1e9;
-  for (const f of FACTS) { const d = Math.abs(f.y - target); if (d < bd) { bd = d; best = f; } }
-  return best;
+  t = Math.max(0, Math.min(1, t));
+  const n = FACTS.length;
+  const i = Math.round(Math.pow(t, HARD) * (n - 1) + jitter);
+  return FACTS[Math.max(0, Math.min(n - 1, i))];
 };
 
 const $ = id => document.getElementById(id);
@@ -423,7 +434,48 @@ const lockModes = on => document.querySelectorAll('.mode,.drv').forEach(b => b.d
 
 setMode(mode);
 
+// ---- sound: built with the Web Audio API, no audio files ----
+let actx = null, eng = null, soundOn = true;
+try { soundOn = localStorage.getItem('ftf-sound') !== 'off'; } catch (e) {}
+function audio(){
+  if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+// Sound 1: engine hum. Two buzzy oscillators through a filter; pitch and brightness follow your speed.
+function engineStart(){
+  const a = audio(); if (!a || eng) return;
+  const out = a.createGain(); out.gain.value = 0;
+  const filt = a.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 400; filt.Q.value = 5;
+  const o1 = a.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 55;
+  const o2 = a.createOscillator(); o2.type = 'square'; o2.frequency.value = 27.5;
+  const sub = a.createGain(); sub.gain.value = .5;
+  const lfo = a.createOscillator(); lfo.frequency.value = 16;      // engine "putt-putt" wobble
+  const lfoAmt = a.createGain(); lfoAmt.gain.value = 5;
+  o1.connect(filt); o2.connect(sub).connect(filt); filt.connect(out).connect(a.destination);
+  lfo.connect(lfoAmt).connect(o1.frequency);
+  o1.start(); o2.start(); lfo.start();
+  eng = {out, filt, o1, o2, lfo};
+}
+function engineSet(x, on){
+  if (!eng) return;
+  const t = actx.currentTime, f = 48 + Math.min(1.6, x) * 170;
+  eng.o1.frequency.setTargetAtTime(f, t, .08); eng.o2.frequency.setTargetAtTime(f / 2, t, .08);
+  eng.lfo.frequency.setTargetAtTime(14 + x * 20, t, .1);
+  eng.filt.frequency.setTargetAtTime(300 + Math.min(1.6, x) * 2200, t, .1);
+  eng.out.gain.setTargetAtTime(on && soundOn ? .06 : 0, t, on ? .12 : .25);
+}
+function drawSnd(){ $('snd').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF'; $('snd').setAttribute('aria-pressed', soundOn); }
+$('snd').addEventListener('click', e => {
+  e.stopPropagation(); soundOn = !soundOn; drawSnd();
+  try { localStorage.setItem('ftf-sound', soundOn ? 'on' : 'off'); } catch (err) {}
+  if (soundOn) audio(); else engineSet(0, false);
+});
+$('snd').addEventListener('pointerdown', e => e.stopPropagation());
+drawSnd();
+
 function start(){
+  engineStart();
   phase = 'drive'; startT = performance.now(); total = 0; samples = [];
   document.body.classList.add('driving'); lockModes(true);
   $('go').disabled = true; $('go').textContent = MODES[mode].btn;
@@ -436,13 +488,29 @@ function start(){
 function finish(){
   if (mode === 'word'){ total += correctPrefix(); tin.disabled = true; tin.blur(); $('tlabel').textContent = 'Time!'; }
   const rate = total / (dur() / 1000), t = rate / MODES[mode].max;
-  const f = pick(t, (Math.random() - .5) * 4);
+  const f = pick(t, Math.round((Math.random() - .5) * 2));
   phase = 'warp'; warpT = performance.now();
   $('prompt').textContent = '';
   setTimeout(() => show(f, rate, t), calm ? 300 : 1400);
 }
 const kmh = t => Math.round(Math.min(1.2, t) * 250);
+let cardFact = null;
+function siteUrl(){ return /time-drive\.html$/.test(location.pathname) ? location.origin + '/' : location.href.split('#')[0]; }
+$('share').addEventListener('click', async () => {
+  const f = cardFact; if (!f) return;
+  const back = NOW - f.y;
+  const text = `I time-travelled ${back} years back to ${f.y} in Fact to the Future 🚗⚡\n\n${f.h ? f.h + ': ' : ''}${f.t}\n\nTry it: ${siteUrl()}`;
+  const done = msg => { $('share').textContent = msg; setTimeout(() => $('share').textContent = 'SHARE', 1800); };
+  if (navigator.share && matchMedia('(pointer: coarse)').matches){
+    try { await navigator.share({title: 'Fact to the Future', text}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); done('COPIED!'); }
+  catch (e) { const box = $('copybox'); box.value = text; box.hidden = false; box.focus(); box.select(); done('COPY BELOW'); }
+});
+
 function fillCard(f, kick, note, fresh){
+  cardFact = f; $('copybox').hidden = true; $('share').textContent = 'SHARE';
   $('yr').textContent = f.y; $('ttl').textContent = f.h;
   $('kick').textContent = kick; $('fact').textContent = f.t;
   $('note').textContent = note; $('note').classList.toggle('new', !!fresh);
@@ -652,6 +720,9 @@ function frame(t){
     world = 400; wheelA += dt * 60;
   }
   scroll += world * dt;
+  if (phase === 'drive') engineSet(lt, true);
+  else if (phase === 'warp') engineSet(1.2 + Math.min(1, (t - warpT) / 900) * .4, (t - warpT) < 1100);
+  else engineSet(0, false);
   $('spd').textContent = `${phase === 'idle' ? 0 : kmh(lt)} km/h`;
 
   sky();

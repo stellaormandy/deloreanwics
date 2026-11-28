@@ -80,7 +80,9 @@ The sentences live in the `SENTENCES` list near the top of the script in `public
 | **Pixel art** | Everything is drawn on a tiny 192×108 canvas, then stretched with `image-rendering: pixelated` so every pixel turns into a chunky block. |
 | **Animation** | `requestAnimationFrame` redraws about 60 times a second. Wheel spin and road scroll speed up with your mouse. |
 | **Game modes** | Each mode turns its input into a rate. **Wiggle** adds up mouse distance (pixels per second), **Click** counts clicks (clicks per second), and **Word** counts correctly typed letters plus spaces (100 words a minute is flat out). The rate is divided by that mode's "flat out" value to get 0–1, which picks the year. Add a new mode in the `MODES` object in `time-drive.html`. |
-| **Time circuits** | Speed maps along a straight line from your newest fact (slow) to your oldest (flat out). The closest fact wins, with a little random wobble so repeat trips vary. |
+| **Time circuits** | Facts are sorted newest to oldest and each one gets an equal slice of the speed dial, so every postcard is reachable. The dial is curved (`HARD = 1.8` in `time-drive.html`): half effort gets you about a third of the way back, and the very oldest facts need a true flat-out run. Raise `HARD` to make it harder. |
+| **Sound** | Made live in the browser with the Web Audio API, so there are no audio files. The engine hum follows your speed. Toggle it with **SOUND ON/OFF** on the game screen. |
+| **Sharing** | **SHARE** on a postcard opens your phone's share sheet, or copies the postcard text and site link on a laptop. |
 | **Postcards** | `facts.csv` is fetched when the page loads. If it can't load, a backup copy of the facts built into the page is used. |
 
 ### 🗺️ Map of the time stream
@@ -102,7 +104,8 @@ deloreanwics/
 ## 🚀 Next stops on the roadmap
 
 - [ ] Make it installable as a phone app (PWA)
-- [ ] Engine sounds and a time-jump *zap*
+- [x] Engine hum
+- [ ] Time-jump *zap* and more sounds
 - [ ] A high-score board for the furthest trip
 - [ ] More postcards from more decades
 
