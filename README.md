@@ -92,7 +92,8 @@ deloreanwics/
 ├── public/
 │   ├── time-drive.html               ← the whole game (HTML + CSS + JS in one file)
 │   ├── facts.csv                     ← the postcards: edit me!
-│   └── fact-to-the-future-logo.png   ← our logo, used as the title
+│   ├── fact-to-the-future-logo.png   ← our logo (original, smooth)
+│   └── fact-to-the-future-logo-pixel.png ← pixel-art version used as the title
 ├── app/
 │   ├── page.tsx                      ← home page, sends you to the game
 │   └── layout.tsx                    ← page title and wrapper
