@@ -121,6 +121,6 @@ deloreanwics/
 
 ## 👩‍💻 The crew
 
-Built by our team at the **WICS Hack to the Future** vibe coding night, November 2026.
+Built by team DELOREAN at the **WICS Hack to the Future** vibe coding night, November 2026.
 
 > Great Scott! If you made it this far, go play it.
