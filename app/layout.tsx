@@ -3,7 +3,7 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Hack to the Future',
+  title: 'Fact to the Future',
   description: 'A pixel-art time-travel game for WICS',
   generator: 'v0.app',
 }

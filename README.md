@@ -1,4 +1,4 @@
-# ⚡ Hack to the Future: Time Drive
+# ⚡ Fact to the Future
 
 > *Where we're going, we don't need dial-up.*
 
@@ -82,7 +82,7 @@ deloreanwics/
 ├── public/
 │   ├── time-drive.html               ← the whole game (HTML + CSS + JS in one file)
 │   ├── facts.csv                     ← the postcards: edit me!
-│   └── hack-to-the-future-logo.png   ← event logo used as the title
+│   └── fact-to-the-future-logo.png   ← our logo, used as the title
 ├── app/
 │   ├── page.tsx                      ← home page, sends you to the game
 │   └── layout.tsx                    ← page title and wrapper
