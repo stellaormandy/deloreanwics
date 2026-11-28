@@ -197,7 +197,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <h2>MODE</h2>
     <div class="mlist" id="mlist" role="radiogroup" aria-label="Game mode"></div>
     <div class="typer" id="typer" hidden>
-      <p class="tlabel" id="tlabel">Press start, then type each word.</p>
+      <p class="tlabel" id="tlabel">Press any key to start typing.</p>
       <div class="word" id="word" aria-live="polite"></div>
       <input class="tin" id="tin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the word shown" disabled>
       <p class="trail" id="trail"></p>
@@ -289,6 +289,7 @@ const SENTENCES = [
   'the old radio plays songs from long ago'
 ];
 let mode = 'wiggle';
+const idlePrompt = () => mode === 'click' ? 'CLICK THE SCREEN TO START' : mode === 'word' ? 'PRESS ANY KEY TO START' : 'PRESS START';
 try { const m = localStorage.getItem('ftf-mode'); if (MODES[m]) mode = m; } catch (e) {}
 // Facts come from facts.csv (columns: year,title,fact). This list is the backup if that file can't load.
 let FACTS = [
@@ -458,9 +459,19 @@ addEventListener('pointermove', e => {
   if (last && mode === 'wiggle') add(Math.hypot(e.clientX - last.x, e.clientY - last.y));
   last = {x:e.clientX, y:e.clientY};
 });
+const popupOpen = () => $('veil').classList.contains('on');
 addEventListener('pointerdown', e => { if (mode === 'click' && phase === 'drive') { e.preventDefault(); add(1); } });
+// Click mode quick start: clicking the game screen starts the drive, and that click already counts
+$('screen').addEventListener('pointerdown', e => {
+  if (mode === 'click' && phase === 'idle' && !popupOpen()){ e.preventDefault(); start(); add(1); }
+});
 addEventListener('keydown', e => {
-  if (e.code === 'Space' && phase === 'idle' && !$('veil').classList.contains('on')) { e.preventDefault(); start(); }
+  const typingElsewhere = e.target.closest && e.target.closest('input, textarea, select');
+  // Word mode quick start: any letter key starts the drive and becomes the first letter typed
+  if (mode === 'word' && phase === 'idle' && !popupOpen() && !typingElsewhere && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault(); start(); tin.value = e.key.toLowerCase(); tin.dispatchEvent(new Event('input')); return;
+  }
+  if (e.code === 'Space' && phase === 'idle' && !popupOpen() && !typingElsewhere) { e.preventDefault(); start(); }
   else if (phase === 'drive' && !e.repeat && mode !== 'word') { e.preventDefault(); add(mode === 'click' ? 1 : 45); } // keyboard mashing counts too
 });
 
@@ -497,7 +508,7 @@ tin.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault()
 $('screen').addEventListener('click', () => { if (mode === 'word' && phase === 'drive') tin.focus(); });
 function resetTyper(){
   newSentence(); tin.value = ''; tin.disabled = true;
-  $('tlabel').textContent = 'Press start, then type each word.';
+  $('tlabel').textContent = 'Press any key to start typing.';
   drawWord(false);
 }
 
@@ -509,6 +520,7 @@ function setMode(m){
     `<button class="mode" role="radio" aria-checked="${k === mode}" data-m="${k}"><b>${v.name}</b><span>${v.blurb}</span></button>`).join('');
   $('how2h').textContent = MODES[mode].step; $('how2p').textContent = MODES[mode].how;
   $('typer').hidden = mode !== 'word';
+  $('prompt').textContent = idlePrompt();
   if (mode === 'word') resetTyper();
 }
 $('mlist').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) { setMode(b.dataset.m); $('mlist').querySelector(`[data-m="${b.dataset.m}"]`).focus(); } });
@@ -617,7 +629,7 @@ function show(f, rate, t){
     fillCard(f, `${how} and went ${NOW - f.y} years back.`,
       fresh ? `★ New passport stamp! ${got} / ${byAge.length} found.${extra}` : 'Already stamped in your passport.', fresh);
   }
-  $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = 'PRESS START';
+  $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = idlePrompt();
   $('dest').textContent = '----'; $('fuel').style.transform = 'scaleX(1)';
   if (mode === 'word') resetTyper();
 }
