@@ -226,11 +226,12 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 <script>
 {
 const NOW = 2026;
-// Game modes. To add one: give it a key here, then feed its input into add() below.
+// Game modes. Each can set its own hard (dial curve, default HARD) to tune difficulty.
+// To add one: give it a key here, then feed its input into add() below.
 // max = the rate that counts as "flat out"; win = how many seconds of input the live gauge averages over.
 const MODES = {
   wiggle: {name:'WIGGLE', blurb:'Move your mouse fast', prompt:'WIGGLE YOUR MOUSE!', btn:'WIGGLE!', step:'2. Wiggle',
-           how:'Move your mouse or drag your finger as fast as you can for 5 seconds.', max:3000, win:.25},
+           how:'Move your mouse or drag your finger as fast as you can for 5 seconds.', max:5000, win:.25, hard:2.4},
   click:  {name:'CLICK', blurb:'Click or tap fast', prompt:'CLICK CLICK CLICK!', btn:'CLICK!', step:'2. Click',
            how:'Click your mouse, tap your trackpad or tap the screen as fast as you can for 5 seconds.', max:12, win:1},
   // Word mode counts correct characters (incl. the space after each word), so long and short words score fairly.
@@ -361,7 +362,7 @@ const HARD = 1.8;
 const pick = (t, jitter=0) => {
   t = Math.max(0, Math.min(1, t));
   const n = FACTS.length;
-  const i = Math.round(Math.pow(t, HARD) * (n - 1) + jitter);
+  const i = Math.round(Math.pow(t, MODES[mode].hard || HARD) * (n - 1) + jitter);
   return FACTS[Math.max(0, Math.min(n - 1, i))];
 };
 
