@@ -16,7 +16,7 @@ A cute pixel-art time machine built for **WICS Hack to the Future**. Press start
 | Step | What happens |
 |---|---|
 | **1. Ignition** | Hit **START** (or press space). The engine turns over and the wheels start to spin. |
-| **2. Floor it** | Depends on the mode you pick on the side: **Wiggle** (move your mouse or drag your finger as fast as you can) or **Click** (click or tap as fast as you can). You get **5 seconds**, and mashing keys counts too. |
+| **2. Floor it** | Depends on the mode you pick on the side: **Wiggle** (move your mouse or drag your finger as fast as you can), **Click** (click or tap as fast as you can), or **Word** (type chill sentences one word at a time). You get **5 seconds** (10 for Word), and in Wiggle and Click mashing keys counts too. |
 | **3. Time jump** | Lightning, a white flash, and you're there. Your average speed picks the year. |
 | **4. Postcard** | A pop-up shows a fun fact from that year. Hit **DRIVE AGAIN** to keep travelling. |
 
@@ -65,13 +65,19 @@ Check every fact against a second source before it goes in. A time traveller wit
 
 ---
 
+## ⌨️ Add your own Word mode sentences
+
+The sentences live in the `SENTENCES` list near the top of the script in `public/time-drive.html`. Keep them chill: lowercase, no punctuation, and short words, so they fit the panel on phones too.
+
+---
+
 ## 🔧 Under the hood
 
 | Part | How it works |
 |---|---|
 | **Pixel art** | Everything is drawn on a tiny 192×108 canvas, then stretched with `image-rendering: pixelated` so every pixel turns into a chunky block. |
 | **Animation** | `requestAnimationFrame` redraws about 60 times a second. Wheel spin and road scroll speed up with your mouse. |
-| **Game modes** | Each mode turns its input into a rate. **Wiggle** adds up mouse distance (pixels per second), and **Click** counts clicks (clicks per second). The rate is divided by that mode's "flat out" value to get 0–1, which picks the year. Add a new mode in the `MODES` object in `time-drive.html`. |
+| **Game modes** | Each mode turns its input into a rate. **Wiggle** adds up mouse distance (pixels per second), **Click** counts clicks (clicks per second), and **Word** counts correctly typed letters plus spaces (100 words a minute is flat out). The rate is divided by that mode's "flat out" value to get 0–1, which picks the year. Add a new mode in the `MODES` object in `time-drive.html`. |
 | **Time circuits** | Speed maps along a straight line from your newest fact (slow) to your oldest (flat out). The closest fact wins, with a little random wobble so repeat trips vary. |
 | **Postcards** | `facts.csv` is fetched when the page loads. If it can't load, a backup copy of the facts built into the page is used. |
 

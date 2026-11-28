@@ -26,7 +26,7 @@ body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);fo
 .logo .tag{display:block;margin-top:10px;font:clamp(10px,2vw,14px)/1.4 "Press Start 2P",monospace;color:var(--sun);text-shadow:2px 2px 0 #7a2a00}
 .sub{text-align:center;margin:8px 0 22px;font-size:22px;color:#c9d6ff}
 .cab{background:linear-gradient(#1f2848,var(--panel));padding:clamp(10px,2vw,18px);border-radius:14px;border:3px solid #3a4a7a;box-shadow:0 8px 0 #05070f,0 0 40px rgba(255,106,26,.18)}
-.cab{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:14px;align-items:start}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:14px;align-items:start}
 .modes h2{margin:0 0 10px;font:12px/1.4 "Press Start 2P",monospace;color:var(--sun)}
 .mlist{display:grid;gap:10px}
 .mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:72px;padding:10px 12px;background:#080b17;border:3px solid #3a4a7a;border-radius:8px;color:var(--ink);cursor:pointer;text-align:left;font:inherit}
@@ -37,6 +37,18 @@ body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);fo
 .mode:disabled{opacity:.45;cursor:default}
 .mode:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .soon{margin:10px 0 0;font-size:16px;color:#8f9cc4}
+.typer{margin-top:12px;padding:12px;background:#080b17;border:3px solid #3a4a7a;border-radius:8px}
+.typer[hidden]{display:none}
+.tlabel{margin:0 0 4px;font-size:16px;color:#8fb8ff}
+.word{min-height:48px;font:clamp(34px,4vw,42px)/1.1 "VT323",monospace;letter-spacing:1px;overflow-wrap:anywhere;color:#5d6a92}
+.word .ok{color:var(--sun);text-shadow:0 0 8px rgba(255,194,26,.5)}
+.word .bad{color:#ff5a5a;text-decoration:underline}
+.word.done{animation:zip .25s steps(3)}
+@keyframes zip{from{transform:translateX(-6px);opacity:.4}to{transform:none;opacity:1}}
+.tin{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;border:2px solid #3a4a7a;border-radius:6px;background:#0f1428;color:var(--ink);font:20px "VT323",monospace}
+.tin:focus{outline:3px solid var(--sun);outline-offset:2px;border-color:transparent}
+.tin:disabled{opacity:.6}
+.trail{margin:8px 0 0;min-height:22px;font-size:17px;line-height:1.15;color:#8f9cc4}
 body.driving{user-select:none;-webkit-user-select:none}
 .screen{position:relative;border:4px solid #000;border-radius:6px;overflow:hidden;touch-action:none;cursor:crosshair}
 canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -75,9 +87,11 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .fact{font-size:22px;line-height:1.28;margin:0 0 16px}
 .again{min-height:48px;padding:0 18px;border:3px solid #2b1b33;border-radius:6px;background:var(--mint);font:13px "Press Start 2P",monospace;color:#2b1b33;cursor:pointer;box-shadow:3px 3px 0 #2b1b33}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-@media(max-width:860px){.cab{grid-template-columns:minmax(0,1fr)}.modes{order:-1}.mlist{grid-template-columns:repeat(2,minmax(0,1fr))}.soon{display:none}}
+@media(max-width:860px){.cab{grid-template-columns:minmax(0,1fr)}.modes{order:-1}.mlist{grid-template-columns:repeat(3,minmax(0,1fr))}.soon{display:none}.mode{min-height:64px;padding:8px 10px}.mode span{font-size:16px}}
+@media(max-width:600px){.mode{min-height:48px;justify-content:center;align-items:center}.mode span{display:none}}
+@media(max-width:420px){.mode b{font-size:10px}}
 @media(max-width:600px){.dash{grid-template-columns:1fr 1fr}.dash .g:last-child{grid-column:1/-1}.how{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.win{animation:none}}
+@media(prefers-reduced-motion:reduce){.win,.word.done{animation:none}}
 </style>
 </head>
 <body>
@@ -100,6 +114,12 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
    <aside class="modes" aria-label="Game mode">
     <h2>MODE</h2>
     <div class="mlist" id="mlist" role="radiogroup" aria-label="Game mode"></div>
+    <div class="typer" id="typer" hidden>
+      <p class="tlabel" id="tlabel">Press start, then type each word.</p>
+      <div class="word" id="word" aria-live="polite"></div>
+      <input class="tin" id="tin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the word shown" disabled>
+      <p class="trail" id="trail"></p>
+    </div>
     <p class="soon">More modes coming soon.</p>
    </aside>
   </div>
@@ -128,15 +148,43 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 
 <script>
 {
-const NOW = 2026, DRIVE_MS = 5000;
+const NOW = 2026;
 // Game modes. To add one: give it a key here, then feed its input into add() below.
 // max = the rate that counts as "flat out"; win = how many seconds of input the live gauge averages over.
 const MODES = {
   wiggle: {name:'WIGGLE', blurb:'Move your mouse fast', prompt:'WIGGLE YOUR MOUSE!', btn:'WIGGLE!', step:'2. Wiggle',
            how:'Move your mouse or drag your finger as fast as you can for 5 seconds.', max:3000, win:.25},
   click:  {name:'CLICK', blurb:'Click or tap fast', prompt:'CLICK CLICK CLICK!', btn:'CLICK!', step:'2. Click',
-           how:'Click your mouse, tap your trackpad or tap the screen as fast as you can for 5 seconds.', max:12, win:1}
+           how:'Click your mouse, tap your trackpad or tap the screen as fast as you can for 5 seconds.', max:12, win:1},
+  // Word mode counts correct characters (incl. the space after each word), so long and short words score fairly.
+  // 8.33 chars/s = 100 words per minute = flat out.
+  word:   {name:'WORD', blurb:'Type words fast', prompt:'TYPE THE WORDS!', btn:'TYPE!', step:'2. Type',
+           how:'Words from a chill sentence appear one at a time under the modes. Type each one as fast as you can for 10 seconds.', max:100*5/60, win:2, dur:10000}
 };
+const dur = () => MODES[mode].dur || 5000;
+// Chill sentences for Word mode: lowercase, no punctuation, short words. Add your own!
+const SENTENCES = [
+  'the sun is warm and the tea is ready',
+  'a soft breeze moves through the tall grass',
+  'we watched the clouds drift across the sky',
+  'the cat naps on a pile of clean laundry',
+  'rain taps gently on the window all night',
+  'pancakes taste better on a slow sunday',
+  'the lake is calm and the boats are still',
+  'fresh bread cools on the kitchen counter',
+  'we walked along the beach at sunset',
+  'the record spins while we read on the couch',
+  'a little dog chases leaves in the park',
+  'hot cocoa and a cozy blanket by the fire',
+  'the stars come out one by one tonight',
+  'she painted the sky in pink and gold',
+  'the garden smells like mint after rain',
+  'waves roll in and out on the soft sand',
+  'we shared fries on the boardwalk',
+  'the city hums softly late at night',
+  'a good book and a long nap sound perfect',
+  'the old radio plays songs from long ago'
+];
 let mode = 'wiggle';
 try { const m = localStorage.getItem('ftf-mode'); if (MODES[m]) mode = m; } catch (e) {}
 // Facts come from facts.csv (columns: year,title,fact). This list is the backup if that file can't load.
@@ -227,8 +275,45 @@ addEventListener('pointermove', e => {
 addEventListener('pointerdown', e => { if (mode === 'click' && phase === 'drive') { e.preventDefault(); add(1); } });
 addEventListener('keydown', e => {
   if (e.code === 'Space' && phase === 'idle' && !$('veil').classList.contains('on')) { e.preventDefault(); start(); }
-  else if (phase === 'drive' && !e.repeat) { e.preventDefault(); add(mode === 'click' ? 1 : 45); } // keyboard mashing counts too
+  else if (phase === 'drive' && !e.repeat && mode !== 'word') { e.preventDefault(); add(mode === 'click' ? 1 : 45); } // keyboard mashing counts too
 });
+
+// ---- Word mode: one word at a time, auto-advances the moment it's typed right ----
+let words = [], wi = 0, done = [];
+const tin = $('tin');
+function newSentence(){
+  let sIdx; do { sIdx = Math.floor(Math.random() * SENTENCES.length); } while (SENTENCES.length > 1 && SENTENCES[sIdx] === words.join(' '));
+  words = SENTENCES[sIdx].split(' '); wi = 0; done = [];
+}
+function drawWord(fresh){
+  const w = words[wi] || '', typed = tin.value.trimStart().toLowerCase(), el = $('word');
+  el.replaceChildren(...[...w].map((ch, i) => {
+    const sp = document.createElement('span'); sp.textContent = ch;
+    if (i < typed.length) sp.className = typed[i] === ch ? 'ok' : 'bad';
+    return sp;
+  }));
+  if (typed.length > w.length){ const sp = document.createElement('span'); sp.className = 'bad'; sp.textContent = typed.slice(w.length); el.append(sp); }
+  if (fresh){ el.classList.remove('done'); void el.offsetWidth; el.classList.add('done'); }
+  $('trail').textContent = done.join(' ');
+}
+const correctPrefix = () => { const w = words[wi] || '', t = tin.value.trimStart().toLowerCase(); let n = 0; while (n < t.length && t[n] === w[n]) n++; return n; };
+tin.addEventListener('input', () => {
+  if (phase !== 'drive') return;
+  const typed = tin.value.trim().toLowerCase();
+  if (typed === words[wi]){                          // word complete: score it (plus the space) and move on
+    add(words[wi].length + 1);
+    done.push(words[wi]); wi++; tin.value = '';
+    if (wi >= words.length) newSentence();
+    drawWord(true);
+  } else drawWord(false);
+});
+tin.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+$('screen').addEventListener('click', () => { if (mode === 'word' && phase === 'drive') tin.focus(); });
+function resetTyper(){
+  newSentence(); tin.value = ''; tin.disabled = true;
+  $('tlabel').textContent = 'Press start, then type each word.';
+  drawWord(false);
+}
 
 function setMode(m){
   if (phase !== 'idle') return;
@@ -237,9 +322,12 @@ function setMode(m){
   $('mlist').innerHTML = Object.entries(MODES).map(([k, v]) =>
     `<button class="mode" role="radio" aria-checked="${k === mode}" data-m="${k}"><b>${v.name}</b><span>${v.blurb}</span></button>`).join('');
   $('how2h').textContent = MODES[mode].step; $('how2p').textContent = MODES[mode].how;
+  $('typer').hidden = mode !== 'word';
+  if (mode === 'word') resetTyper();
 }
 $('mlist').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) { setMode(b.dataset.m); $('mlist').querySelector(`[data-m="${b.dataset.m}"]`).focus(); } });
 const lockModes = on => $('mlist').querySelectorAll('.mode').forEach(b => b.disabled = on);
+
 setMode(mode);
 
 function start(){
@@ -247,9 +335,14 @@ function start(){
   document.body.classList.add('driving'); lockModes(true);
   $('go').disabled = true; $('go').textContent = MODES[mode].btn;
   $('prompt').textContent = MODES[mode].prompt;
+  if (mode === 'word'){
+    newSentence(); tin.value = ''; tin.disabled = false; tin.focus();
+    $('tlabel').textContent = 'Type this word:'; drawWord(true);
+  }
 }
 function finish(){
-  const rate = total / (DRIVE_MS / 1000), t = rate / MODES[mode].max;
+  if (mode === 'word'){ total += correctPrefix(); tin.disabled = true; tin.blur(); $('tlabel').textContent = 'Time!'; }
+  const rate = total / (dur() / 1000), t = rate / MODES[mode].max;
   const f = pick(t, (Math.random() - .5) * 4);
   phase = 'warp'; warpT = performance.now();
   $('prompt').textContent = '';
@@ -260,13 +353,16 @@ function show(f, rate, t){
   phase = 'idle'; document.body.classList.remove('driving'); lockModes(false);
   $('yr').textContent = f.y;
   $('ttl').textContent = f.h;
-  const how = mode === 'click' ? `You clicked ${rate.toFixed(1)} times a second (${kmh(t)} km/h)` : `You hit ${kmh(t)} km/h`;
+  const how = mode === 'click' ? `You clicked ${rate.toFixed(1)} times a second (${kmh(t)} km/h)`
+            : mode === 'word' ? `You typed ${Math.round(rate * 60 / 5)} words a minute (${kmh(t)} km/h)`
+            : `You hit ${kmh(t)} km/h`;
   $('kick').textContent = `${how} and went ${NOW - f.y} years back.`;
   $('fact').textContent = f.t;
   $('fname').textContent = `postcard_from_${f.y}.txt`;
   $('veil').classList.add('on'); $('again').focus();
   $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = 'PRESS START';
   $('dest').textContent = '----'; $('fuel').style.transform = 'scaleX(1)';
+  if (mode === 'word') resetTyper();
 }
 const close = () => { $('veil').classList.remove('on'); $('go').focus(); };
 $('go').onclick = start;
@@ -390,9 +486,9 @@ function frame(t){
     const el = t - startT;
     world = 25 + lt * 375;
     wheelA += dt * (3 + lt * 50);
-    $('fuel').style.transform = `scaleX(${Math.max(0, 1 - el / DRIVE_MS)})`;
+    $('fuel').style.transform = `scaleX(${Math.max(0, 1 - el / dur())})`;
     $('dest').textContent = pick(total / Math.max(.4, el / 1000) / M.max).y;
-    if (el >= DRIVE_MS) finish();
+    if (el >= dur()) finish();
   } else if (phase === 'warp'){
     world = 400; wheelA += dt * 60;
   }
