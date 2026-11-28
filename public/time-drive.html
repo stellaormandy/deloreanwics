@@ -472,7 +472,7 @@ addEventListener('keydown', e => {
   const typingElsewhere = e.target.closest && e.target.closest('input, textarea, select');
   // Word mode quick start: any letter key starts the drive and becomes the first letter typed
   if (mode === 'word' && phase === 'idle' && !popupOpen() && !typingElsewhere && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey){
-    e.preventDefault(); start(); tin.value = e.key.toLowerCase(); tin.dispatchEvent(new Event('input')); return;
+    e.preventDefault(); start(); return;
   }
   if (e.code === 'Space' && phase === 'idle' && !popupOpen() && !typingElsewhere) { e.preventDefault(); start(); }
   else if (phase === 'drive' && !e.repeat && mode !== 'word') { e.preventDefault(); add(mode === 'click' ? 1 : 45); } // keyboard mashing counts too
@@ -514,7 +514,7 @@ function resetTyper(){
   newSentence(); tin.value = ''; tin.disabled = false;
   tin.placeholder = touch() ? 'Tap here to start' : 'Or click here to start';
   $('tlabel').textContent = touch() ? 'Tap the box below to start typing.' : 'Press any key to start typing.';
-  drawWord(false);
+  $('word').textContent = '???'; $('trail').textContent = '';   // the real word stays a surprise until you start
 }
 
 function setMode(m){
