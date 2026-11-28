@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fact to the Future</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%230b0f1e'/%3E%3Crect x='4' y='3' width='8' height='2' fill='%23ffd23f'/%3E%3Crect x='3' y='5' width='10' height='2' fill='%23ffc21a'/%3E%3Crect x='2' y='7' width='12' height='1' fill='%23ff7a2a'/%3E%3Crect x='2' y='9' width='12' height='1' fill='%23ff6a1a'/%3E%3Crect x='1' y='12' width='14' height='2' fill='%234fc3ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -199,7 +200,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <div class="typer" id="typer" hidden>
       <p class="tlabel" id="tlabel">Press any key to start typing.</p>
       <div class="word" id="word" aria-live="polite"></div>
-      <input class="tin" id="tin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the word shown" disabled>
+      <input class="tin" id="tin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the word shown">
       <p class="trail" id="trail"></p>
     </div>
     <p class="soon">More modes coming soon.</p>
@@ -289,7 +290,9 @@ const SENTENCES = [
   'the old radio plays songs from long ago'
 ];
 let mode = 'wiggle';
-const idlePrompt = () => mode === 'click' ? 'CLICK THE SCREEN TO START' : mode === 'word' ? 'PRESS ANY KEY TO START' : 'PRESS START';
+const touch = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+const idlePrompt = () => mode === 'click' ? (touch() ? 'TAP THE SCREEN TO START' : 'CLICK THE SCREEN TO START')
+                       : mode === 'word' ? (touch() ? 'TAP THE TYPING BOX TO START' : 'PRESS ANY KEY TO START') : 'PRESS START';
 try { const m = localStorage.getItem('ftf-mode'); if (MODES[m]) mode = m; } catch (e) {}
 // Facts come from facts.csv (columns: year,title,fact). This list is the backup if that file can't load.
 let FACTS = [
@@ -463,7 +466,7 @@ const popupOpen = () => $('veil').classList.contains('on');
 addEventListener('pointerdown', e => { if (mode === 'click' && phase === 'drive') { e.preventDefault(); add(1); } });
 // Click mode quick start: clicking the game screen starts the drive, and that click already counts
 $('screen').addEventListener('pointerdown', e => {
-  if (mode === 'click' && phase === 'idle' && !popupOpen()){ e.preventDefault(); start(); add(1); }
+  if (mode === 'click' && phase === 'idle' && !popupOpen()){ e.preventDefault(); start(); }   // the window listener then counts this click
 });
 addEventListener('keydown', e => {
   const typingElsewhere = e.target.closest && e.target.closest('input, textarea, select');
@@ -505,10 +508,12 @@ tin.addEventListener('input', () => {
   } else drawWord(false);
 });
 tin.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+tin.addEventListener('focus', () => { if (mode === 'word' && phase === 'idle' && !popupOpen()) start(); });
 $('screen').addEventListener('click', () => { if (mode === 'word' && phase === 'drive') tin.focus(); });
 function resetTyper(){
-  newSentence(); tin.value = ''; tin.disabled = true;
-  $('tlabel').textContent = 'Press any key to start typing.';
+  newSentence(); tin.value = ''; tin.disabled = false;
+  tin.placeholder = touch() ? 'Tap here to start' : 'Or click here to start';
+  $('tlabel').textContent = touch() ? 'Tap the box below to start typing.' : 'Press any key to start typing.';
   drawWord(false);
 }
 
@@ -575,7 +580,8 @@ function start(){
   $('go').disabled = true; $('go').textContent = MODES[mode].btn;
   $('prompt').textContent = MODES[mode].prompt;
   if (mode === 'word'){
-    newSentence(); tin.value = ''; tin.disabled = false; tin.focus();
+    if (!words.length) newSentence();               // keep the sentence that was already showing
+    wi = 0; done = []; tin.value = ''; tin.disabled = false; tin.placeholder = ''; tin.focus();
     $('tlabel').textContent = 'Type this word:'; drawWord(true);
   }
 }
