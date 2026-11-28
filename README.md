@@ -2,6 +2,10 @@
 
 > *Where we're going, we don't need dial-up.*
 
+## ▶️ [Play it live: deloreanwics.vercel.app](https://deloreanwics.vercel.app)
+
+No install needed. It works on laptops and phones. Turn your sound on!
+
 A cute pixel-art time machine built for **WICS Hack to the Future**. Press start, wiggle your mouse like your flux is on the line, and the faster you go, the further back in time you land. You arrive with a postcard: a fun fact from the year you crashed into.
 
 ```
@@ -35,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Then set your destination to **http://localhost:3000**. The home page drops you straight into the game.
+Then set your destination to **http://localhost:3000**. (Just want to play? Use the [live site](https://deloreanwics.vercel.app) instead.) The home page drops you straight into the game.
 
 ---
 
