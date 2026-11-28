@@ -289,6 +289,12 @@ const SENTENCES = [
   'a good book and a long nap sound perfect',
   'the old radio plays songs from long ago'
 ];
+// On phones/tablets there's no mouse, so these replace the wording on touch screens.
+const TOUCH_TEXT = {
+  wiggle: {blurb:'Swipe fast', prompt:'SWIPE THE SCREEN FAST!', how:'Swipe your finger back and forth across the game screen as fast as you can for 5 seconds.'},
+  click:  {blurb:'Tap fast', prompt:'TAP TAP TAP!', btn:'TAP!', how:'Tap the game screen as fast as you can for 5 seconds.'}
+};
+const mtext = (k, field) => (touch() && TOUCH_TEXT[k] && TOUCH_TEXT[k][field]) || MODES[k][field];
 let mode = 'wiggle';
 const touch = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
 const idlePrompt = () => mode === 'click' ? (touch() ? 'TAP THE SCREEN TO START' : 'CLICK THE SCREEN TO START')
@@ -522,8 +528,8 @@ function setMode(m){
   mode = m; samples = []; live = 0;
   try { localStorage.setItem('ftf-mode', m); } catch (e) {}
   $('mlist').innerHTML = Object.entries(MODES).map(([k, v]) =>
-    `<button class="mode" role="radio" aria-checked="${k === mode}" data-m="${k}"><b>${v.name}</b><span>${v.blurb}</span></button>`).join('');
-  $('how2h').textContent = MODES[mode].step; $('how2p').textContent = MODES[mode].how;
+    `<button class="mode" role="radio" aria-checked="${k === mode}" data-m="${k}"><b>${v.name}</b><span>${mtext(k, 'blurb')}</span></button>`).join('');
+  $('how2h').textContent = MODES[mode].step; $('how2p').textContent = mtext(mode, 'how');
   $('typer').hidden = mode !== 'word';
   $('prompt').textContent = idlePrompt();
   if (mode === 'word') resetTyper();
@@ -577,8 +583,8 @@ function start(){
   engineStart();
   phase = 'drive'; startT = performance.now(); total = 0; samples = [];
   document.body.classList.add('driving'); lockModes(true);
-  $('go').disabled = true; $('go').textContent = MODES[mode].btn;
-  $('prompt').textContent = MODES[mode].prompt;
+  $('go').disabled = true; $('go').textContent = mtext(mode, 'btn');
+  $('prompt').textContent = mtext(mode, 'prompt');
   if (mode === 'word'){
     if (!words.length) newSentence();               // keep the sentence that was already showing
     wi = 0; done = []; tin.value = ''; tin.disabled = false; tin.placeholder = ''; tin.focus();
