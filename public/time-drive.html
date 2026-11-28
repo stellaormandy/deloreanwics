@@ -251,7 +251,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
   <div class="how">
     <div><h3>1. Start</h3><p>Hit start (or press space). The engine turns over and the wheels begin to spin.</p></div>
     <div><h3 id="how2h">2. Wiggle</h3><p id="how2p">Move your mouse or drag your finger as fast as you can for 5 seconds.</p></div>
-    <div><h3>3. Arrive</h3><p>Your speed picks a year between 1955 and today, and a postcard from then pops up.</p></div>
+    <div><h3>3. Arrive</h3><p id="how3p">Your speed picks a year from the past, and a postcard from then pops up.</p></div>
   </div>
   <p class="src"><span id="src">Using the built-in facts.</span><label class="up">Load your own facts (.csv)<input type="file" accept=".csv,text/csv" id="file"></label><button class="up back" id="backfacts" hidden>Back to our facts</button></p>
   <p class="passoff" id="passoff" hidden>The passport is paused while you play with your own facts. Switch back to our facts to keep collecting stamps.</p>
@@ -448,6 +448,7 @@ function useFacts(list, label){
   FACTS = list.slice().sort((a,b) => b.y - a.y);
   NEWEST = FACTS[0].y; OLDEST = FACTS[FACTS.length-1].y;
   document.getElementById('src').textContent = `${label}: ${FACTS.length} facts, ${fmtYear(OLDEST)} to ${fmtYear(NEWEST)}.`;
+  document.getElementById('how3p').textContent = `Your speed picks a year between ${fmtYear(OLDEST)} and ${fmtYear(NEWEST)}, and a postcard from then pops up. The faster you go, the further back you land.`;
   renderPass();
 }
 // years: accepts 1969, "1,000", "c. 1000", "1000 AD", "500 BC" / "500 BCE" (stored as -500)
