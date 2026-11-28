@@ -54,7 +54,9 @@ All the postcards live in **`public/facts.csv`**, a normal spreadsheet file. You
 
 The timeline stretches itself to fit your data. If your oldest fact is 1900, flat out takes you to 1900.
 
-**Players can bring their own facts too.** Under the game, a **Load your own facts (.csv)** button lets anyone load their own spreadsheet. It only changes their own browser.
+**Players can bring their own facts too.** Under the game, a **Load your own facts (.csv)** button lets anyone load their own spreadsheet. It only changes their own browser. The passport pauses while you play with your own facts, and **Back to our facts** switches back.
+
+The year column understands `1969`, `1,000`, `c. 1440`, `1969 AD` and `500 BC`.
 
 ### Where to find good facts
 

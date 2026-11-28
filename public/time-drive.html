@@ -79,6 +79,9 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .src{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:22px;font-size:19px;color:#c9d6ff}
 .up{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px dashed #ffb066;border-radius:6px;cursor:pointer;color:var(--sun)}
 .up:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+.up.back{background:none;font:inherit;font-size:19px}
+.up[hidden],.passoff[hidden]{display:none}
+.passoff{margin:8px auto 0;max-width:60ch;text-align:center;font-size:18px;color:#8f9cc4}
 .up input{position:absolute;opacity:0;width:1px;height:1px}
 /* passport */
 .pass{margin-top:26px}
@@ -187,7 +190,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
    </aside>
   </div>
 
-  <section class="pass">
+  <section class="pass" id="pass">
     <button class="cover" id="cover" aria-expanded="false" aria-controls="pages">
       <span class="crest" aria-hidden="true">★</span>
       <span class="ctext"><b>TIME-TRAVEL PASSPORT</b><span id="ccount">0 / 0 stamps</span><span class="cbar"><i id="cbar"></i></span></span>
@@ -205,7 +208,8 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <div><h3 id="how2h">2. Wiggle</h3><p id="how2p">Move your mouse or drag your finger as fast as you can for 5 seconds.</p></div>
     <div><h3>3. Arrive</h3><p>Your speed picks a year between 1955 and today, and a postcard from then pops up.</p></div>
   </div>
-  <p class="src"><span id="src">Using the built-in facts.</span><label class="up">Load your own facts (.csv)<input type="file" accept=".csv,text/csv" id="file"></label></p>
+  <p class="src"><span id="src">Using the built-in facts.</span><label class="up">Load your own facts (.csv)<input type="file" accept=".csv,text/csv" id="file"></label><button class="up back" id="backfacts" hidden>Back to our facts</button></p>
+  <p class="passoff" id="passoff" hidden>The passport is paused while you play with your own facts. Switch back to our facts to keep collecting stamps.</p>
   <footer>Made for WICS Hack to the Future</footer>
 </div>
 
@@ -312,9 +316,9 @@ function renderPass(newId){
     const has = PASS.has(fid(f)), b = document.createElement('button');
     b.className = 'stamp' + (has ? ' got' : '') + (fid(f) === newId ? ' new' : '');
     b.dataset.i = i;
-    b.setAttribute('aria-label', has ? `${f.y}: ${f.h}. Open postcard` : `${f.y}: not found yet`);
+    b.setAttribute('aria-label', has ? `${fmtYear(f.y)}: ${f.h}. Open postcard` : `${fmtYear(f.y)}: not found yet`);
     if (!has) b.setAttribute('aria-disabled', 'true');
-    const y = document.createElement('b'); y.textContent = f.y;
+    const y = document.createElement('b'); y.textContent = fmtYear(f.y);
     const t = document.createElement('span'); t.textContent = has ? (f.h || 'Postcard') : '???';
     b.append(y, t); return b;
   }));
@@ -324,9 +328,18 @@ let OLDEST, NEWEST;                                  // the timeline you can rea
 function useFacts(list, label){
   FACTS = list.slice().sort((a,b) => b.y - a.y);
   NEWEST = FACTS[0].y; OLDEST = FACTS[FACTS.length-1].y;
-  document.getElementById('src').textContent = `${label}: ${FACTS.length} facts, ${OLDEST} to ${NEWEST}.`;
+  document.getElementById('src').textContent = `${label}: ${FACTS.length} facts, ${fmtYear(OLDEST)} to ${fmtYear(NEWEST)}.`;
   renderPass();
 }
+// years: accepts 1969, "1,000", "c. 1000", "1000 AD", "500 BC" / "500 BCE" (stored as -500)
+function parseYear(v){
+  let t = String(v || '').trim().toLowerCase().replace(/^(c\.?|ca\.?|circa)\s*/, '').replace(/[,\s]/g, '');
+  const bc = /(bc|bce)$/.test(t);
+  t = t.replace(/(bce|bc|ad|ce)$/, '').replace(/^ad/, '');
+  if (!/^-?\d+$/.test(t)) return NaN;
+  const n = parseInt(t, 10); return bc ? -Math.abs(n) : n;
+}
+const fmtYear = y => y < 0 ? `${-y} BC` : String(y);
 // small CSV reader that handles "quoted, text" and "" inside quotes
 function parseCSV(text){
   const rows = [[]]; let cell = '', q = false;
@@ -342,19 +355,34 @@ function parseCSV(text){
   const head = rows.shift().map(h => h.trim().toLowerCase().replace(/^\ufeff/, ''));
   const iy = head.indexOf('year'), ih = head.indexOf('title'), it = head.indexOf('fact');
   if (iy < 0 || it < 0) throw new Error('The first row needs the headings year, title and fact.');
-  return rows.map(r => ({y: parseInt(r[iy], 10), h: (r[ih] || '').trim(), t: (r[it] || '').trim()}))
+  return rows.map(r => ({y: parseYear(r[iy]), h: (r[ih] || '').trim(), t: (r[it] || '').trim()}))
              .filter(f => Number.isFinite(f.y) && f.y <= NOW && f.t);
 }
-useFacts(FACTS, 'Built-in facts');
+let customFacts = false, baseFacts = null, baseLabel = 'Built-in facts';
+function setCustom(on){
+  customFacts = on;
+  document.getElementById('pass').hidden = on;
+  document.getElementById('passoff').hidden = !on;
+  document.getElementById('backfacts').hidden = !on;
+}
+useFacts(FACTS, 'Built-in facts'); baseFacts = FACTS;
 fetch('facts.csv').then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
-  const list = parseCSV(txt); if (list.length) useFacts(list, 'Loaded facts.csv');
+  const list = parseCSV(txt);
+  if (list.length){ baseFacts = list; baseLabel = 'Loaded facts.csv'; if (!customFacts) useFacts(list, baseLabel); }
 }).catch(() => {});
 document.getElementById('file').addEventListener('change', e => {
-  const file = e.target.files[0]; if (!file) return;
+  const file = e.target.files[0]; e.target.value = ''; if (!file || phase !== 'idle') return;
   file.text().then(txt => {
-    try { const list = parseCSV(txt); if (!list.length) throw new Error('No rows with a year and a fact.'); useFacts(list, `Loaded ${file.name}`); }
+    try {
+      const list = parseCSV(txt); if (!list.length) throw new Error('No rows with a year and a fact.');
+      setCustom(true); useFacts(list, `Loaded ${file.name} (your own facts)`);
+    }
     catch (err) { document.getElementById('src').textContent = `Couldn't read ${file.name}. ${err.message}`; }
   });
+});
+document.getElementById('backfacts').addEventListener('click', () => {
+  if (phase !== 'idle') return;
+  setCustom(false); useFacts(baseFacts, baseLabel);
 });
 // speed -> fact. Facts are sorted newest to oldest and each one gets an equal slice of the dial,
 // so every postcard is reachable. HARD curves the dial: going a little faster moves you a little
@@ -493,7 +521,8 @@ function start(){
 function finish(){
   if (mode === 'word'){ total += correctPrefix(); tin.disabled = true; tin.blur(); $('tlabel').textContent = 'Time!'; }
   const rate = total / (dur() / 1000), t = rate / MODES[mode].max;
-  const f = pick(t, Math.round((Math.random() - .5) * 2));
+  const f = pick(t);                                // no random wobble: the postcard always matches the gauge
+  $('dest').textContent = fmtYear(f.y);
   phase = 'warp'; warpT = performance.now();
   $('prompt').textContent = '';
   setTimeout(() => show(f, rate, t), calm ? 300 : 1400);
@@ -504,7 +533,7 @@ function siteUrl(){ return /time-drive\.html$/.test(location.pathname) ? locatio
 $('share').addEventListener('click', async () => {
   const f = cardFact; if (!f) return;
   const back = NOW - f.y;
-  const text = `I time-travelled ${back} years back to ${f.y} in Fact to the Future 🚗⚡\n\n${f.h ? f.h + ': ' : ''}${f.t}\n\nTry it: ${siteUrl()}`;
+  const text = `I time-travelled ${back} years back to ${fmtYear(f.y)} in Fact to the Future 🚗⚡\n\n${f.h ? f.h + ': ' : ''}${f.t}\n\nTry it: ${siteUrl()}`;
   const done = msg => { $('share').textContent = msg; setTimeout(() => $('share').textContent = 'SHARE', 1800); };
   if (navigator.share && matchMedia('(pointer: coarse)').matches){
     try { await navigator.share({title: 'Fact to the Future', text}); return; }
@@ -516,10 +545,10 @@ $('share').addEventListener('click', async () => {
 
 function fillCard(f, kick, note, fresh){
   cardFact = f; $('copybox').hidden = true; $('share').textContent = 'SHARE';
-  $('yr').textContent = f.y; $('ttl').textContent = f.h;
+  $('yr').textContent = fmtYear(f.y); $('ttl').textContent = f.h;
   $('kick').textContent = kick; $('fact').textContent = f.t;
   $('note').textContent = note; $('note').classList.toggle('new', !!fresh);
-  $('fname').textContent = `postcard_from_${f.y}.txt`;
+  $('fname').textContent = `postcard_from_${fmtYear(f.y).replace(' ', '_')}.txt`;
   $('veil').classList.add('on'); $('again').focus();
 }
 function show(f, rate, t){
@@ -527,11 +556,15 @@ function show(f, rate, t){
   const how = mode === 'click' ? `You clicked ${rate.toFixed(1)} times a second (${kmh(t)} km/h)`
             : mode === 'word' ? `You typed ${Math.round(rate * 60 / 5)} words a minute (${kmh(t)} km/h)`
             : `You hit ${kmh(t)} km/h`;
-  const id = fid(f), fresh = !PASS.has(id);
-  PASS.add(id); savePass(); renderPass(fresh ? id : null);
-  const got = byAge.filter(x => PASS.has(fid(x))).length;
-  fillCard(f, `${how} and went ${NOW - f.y} years back.`,
-    fresh ? `★ New passport stamp! ${got} / ${byAge.length} found.` : 'Already stamped in your passport.', fresh);
+  if (customFacts){                                  // own spreadsheet: no passport stamps
+    fillCard(f, `${how} and went ${NOW - f.y} years back.`, '', false);
+  } else {
+    const id = fid(f), fresh = !PASS.has(id);
+    PASS.add(id); savePass(); renderPass(fresh ? id : null);
+    const got = byAge.filter(x => PASS.has(fid(x))).length;
+    fillCard(f, `${how} and went ${NOW - f.y} years back.`,
+      fresh ? `★ New passport stamp! ${got} / ${byAge.length} found.` : 'Already stamped in your passport.', fresh);
+  }
   $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = 'PRESS START';
   $('dest').textContent = '----'; $('fuel').style.transform = 'scaleX(1)';
   if (mode === 'word') resetTyper();
@@ -787,7 +820,7 @@ function frame(t){
     world = 25 + lt * 375;
     wheelA += dt * (3 + lt * 50);
     $('fuel').style.transform = `scaleX(${Math.max(0, 1 - el / dur())})`;
-    $('dest').textContent = pick(total / Math.max(.4, el / 1000) / M.max).y;
+    $('dest').textContent = fmtYear(pick(total / Math.max(.4, el / 1000) / M.max).y);
     if (el >= dur()) finish();
   } else if (phase === 'warp'){
     world = 400; wheelA += dt * 60;
