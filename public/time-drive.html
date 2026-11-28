@@ -82,10 +82,25 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .up:focus-within{outline:3px solid var(--sun);outline-offset:3px}
 .up input{position:absolute;opacity:0;width:1px;height:1px}
 /* passport */
-.pass{margin-top:26px;background:#151b33;border:3px solid #3a4a7a;border-radius:12px;padding:clamp(12px,2.5vw,20px)}
+.pass{margin-top:26px}
+.cover{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;border:3px solid #c9a227;border-radius:6px 14px 14px 6px;
+  background:linear-gradient(90deg,#3a0f1e 0 14px,#5a1630 14px);box-shadow:inset 6px 0 0 #2a0914,0 6px 0 #1c0710;color:#f6dc8a;font:inherit;text-align:left;cursor:pointer}
+.cover:hover{filter:brightness(1.1)}
+.cover:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.crest{flex:none;width:52px;height:52px;display:grid;place-items:center;border:2px solid #c9a227;border-radius:50%;font:20px "Press Start 2P",monospace;color:#f6dc8a}
+.ctext{flex:1 1 auto;min-width:0}
+.ctext b{display:block;font:clamp(11px,2.2vw,14px)/1.5 "Press Start 2P",monospace;font-weight:400;color:#f6dc8a}
+.ctext span{display:block;font-size:19px;color:#f0d9b0}
+.cbar{display:block;max-width:420px;height:8px;margin-top:6px;background:#2a0914;border-radius:3px;overflow:hidden}
+.cbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f6dc8a);transition:width .4s}
+.copen{flex:none;font:12px "Press Start 2P",monospace;color:#f6dc8a}
+.cover.bump{animation:bump .5s steps(4)}
+@keyframes bump{0%{transform:scale(1.04)}100%{transform:none}}
+.pages{margin-top:10px;background:#151b33;border:3px solid #3a4a7a;border-radius:12px;padding:clamp(12px,2.5vw,20px)}
+.pages[hidden]{display:none}
 .phead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .phead h2{margin:0;font:clamp(12px,2.4vw,15px)/1.4 "Press Start 2P",monospace;color:var(--sun);flex:1 1 auto}
-#pcount{font-size:21px;white-space:nowrap}
+#pcount{font-size:19px;white-space:nowrap;color:#c9d6ff}
 .preset{min-height:44px;padding:0 12px;border:2px solid #3a4a7a;border-radius:6px;background:transparent;color:#c9d6ff;font:17px "VT323",monospace;cursor:pointer}
 .preset.sure{border-color:#ff5a5a;color:#ff8a8a}
 .preset:focus-visible,.stamp:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -122,7 +137,8 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 @media(max-width:600px){.mode{min-height:48px;justify-content:center;align-items:center}.mode span{display:none}}
 @media(max-width:420px){.mode b{font-size:10px}}
 @media(max-width:600px){.dash{grid-template-columns:1fr 1fr}.dash .g:last-child{grid-column:1/-1}.how{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.win,.word.done,.stamp.new{animation:none}.pbar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.win,.word.done,.stamp.new,.cover.bump{animation:none}.pbar i,.cbar i{transition:none}}
+@media(max-width:600px){.crest{width:40px;height:40px;font-size:15px}.cover{gap:12px;padding:12px}}
 </style>
 </head>
 <body>
@@ -159,10 +175,17 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
    </aside>
   </div>
 
-  <section class="pass" aria-labelledby="passh">
-    <div class="phead"><h2 id="passh">TIME-TRAVEL PASSPORT</h2><span id="pcount">0 / 0 found</span><button class="preset" id="preset">Start a new passport</button></div>
-    <div class="pbar"><i id="pbar"></i></div>
-    <div class="stamps" id="stamps"></div>
+  <section class="pass">
+    <button class="cover" id="cover" aria-expanded="false" aria-controls="pages">
+      <span class="crest" aria-hidden="true">★</span>
+      <span class="ctext"><b>TIME-TRAVEL PASSPORT</b><span id="ccount">0 / 0 stamps</span><span class="cbar"><i id="cbar"></i></span></span>
+      <span class="copen" id="copen">OPEN ▸</span>
+    </button>
+    <div class="pages" id="pages" hidden>
+      <div class="phead"><h2 id="passh">STAMPS</h2><span id="pcount">0 / 0 found</span><button class="preset" id="preset">Start a new passport</button></div>
+      <div class="pbar"><i id="pbar"></i></div>
+      <div class="stamps" id="stamps"></div>
+    </div>
   </section>
 
   <div class="how">
@@ -266,7 +289,10 @@ function renderPass(newId){
   byAge = FACTS.slice().sort((a,b) => a.y - b.y);
   const got = byAge.filter(f => PASS.has(fid(f))).length;
   document.getElementById('pcount').textContent = `${got} / ${byAge.length} found`;
-  document.getElementById('pbar').style.width = (byAge.length ? got / byAge.length * 100 : 0) + '%';
+  const pct = (byAge.length ? got / byAge.length * 100 : 0) + '%';
+  document.getElementById('pbar').style.width = pct; document.getElementById('cbar').style.width = pct;
+  document.getElementById('ccount').textContent = `${got} / ${byAge.length} stamps collected`;
+  if (newId){ const c = document.getElementById('cover'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   const box = document.getElementById('stamps');
   box.replaceChildren(...byAge.map((f, i) => {
     const has = PASS.has(fid(f)), b = document.createElement('button');
@@ -278,7 +304,7 @@ function renderPass(newId){
     const t = document.createElement('span'); t.textContent = has ? (f.h || 'Postcard') : '???';
     b.append(y, t); return b;
   }));
-  if (newId){ const el = box.querySelector('.new'); if (el) el.scrollIntoView({block:'nearest'}); }
+  if (newId && !document.getElementById('pages').hidden){ const el = box.querySelector('.new'); if (el) el.scrollIntoView({block:'nearest'}); }
 }
 let OLDEST, NEWEST;                                  // the timeline you can reach, worked out from the facts
 function useFacts(list, label){
@@ -438,6 +464,12 @@ function show(f, rate, t){
   if (mode === 'word') resetTyper();
 }
 const close = () => { $('veil').classList.remove('on'); $('go').focus(); };
+$('cover').addEventListener('click', () => {
+  const open = $('pages').hidden;
+  $('pages').hidden = !open;
+  $('cover').setAttribute('aria-expanded', open);
+  $('copen').textContent = open ? 'CLOSE ▾' : 'OPEN ▸';
+});
 $('stamps').addEventListener('click', e => {
   const b = e.target.closest('.stamp.got'); if (!b || phase !== 'idle') return;
   const f = byAge[+b.dataset.i];
