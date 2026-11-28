@@ -287,7 +287,7 @@ const MODES = {
   // Word mode counts correct characters (incl. the space after each word), so long and short words score fairly.
   // 8.33 chars/s = 100 words per minute = flat out.
   word:   {name:'WORD', blurb:'Type words fast', prompt:'TYPE THE WORDS!', btn:'TYPE!', step:'2. Type',
-           how:'Words from a chill sentence appear one at a time under the modes. Type each one as fast as you can for 10 seconds.', max:100*5/60, win:2, dur:10000}
+           how:'Words from a chill sentence appear one at a time under the modes. Type each one as fast as you can for 15 seconds.', max:100*5/60, win:2, dur:15000}
 };
 const dur = () => MODES[mode].dur || 5000;
 // Difficulty (Settings). m scales how fast "flat out" is, so a slow trackpad can set it easier.
