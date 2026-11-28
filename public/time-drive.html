@@ -323,15 +323,17 @@ function stampCount(){ return (typeof baseFacts !== 'undefined' && baseFacts ? b
 function renderLocs(freshKey){
   const n = stampCount();
   if (factsReady && n < LOCS[loc].need) loc = 'home';
+  const nextKey = (Object.entries(LOCS).find(([k, v]) => v.need > n) || [])[0];   // only the next place to unlock is named
   const row = document.getElementById('lrow');
   row.replaceChildren(...Object.entries(LOCS).map(([k, v]) => {
     const open = n >= v.need, b = document.createElement('button');
     b.className = 'loc' + (open ? '' : ' locked') + (k === freshKey ? ' fresh' : '');
     b.dataset.l = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k === loc);
     if (!open) b.setAttribute('aria-disabled', 'true');
-    b.setAttribute('aria-label', open ? v.name : `${v.name}: unlocks at ${v.need} stamps`);
+    const shown = open || k === nextKey ? v.name : '???';
+    b.setAttribute('aria-label', open ? v.name : `${shown === '???' ? 'Secret location' : v.name}: unlocks at ${v.need} stamps`);
     b.innerHTML = LOC_ICONS[open ? k : 'lock'];      // fixed icons from this file, not user data
-    const nm = document.createElement('b'); nm.textContent = v.name;
+    const nm = document.createElement('b'); nm.textContent = shown;
     const st = document.createElement('span'); st.textContent = open ? (k === loc ? 'Driving here' : 'Unlocked') : `${v.need} stamps`;
     b.append(nm, st); return b;
   }));

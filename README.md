@@ -25,7 +25,7 @@ A cute pixel-art time machine built for **WICS Hack to the Future**. Press start
 | **3. Time jump** | Lightning, a white flash, and you're there. Your average speed picks the year. |
 | **4. Postcard** | A pop-up shows a fun fact from that year. Hit **DRIVE AGAIN** to keep travelling. |
 | **5. Passport** | Every new year you land on gets stamped into your **time-travel passport** under the game. Collect them all, and click any stamp to reread its postcard. |
-| **6. Locations** | Every **10 stamps** unlocks a new place to drive, picked under the game: **Ice Age** (10), **Dino Valley** (20), **Neon City** (30), **Candy Coast** (40) and **Moon Base** (50). Each one works by day and by night. |
+| **6. Locations** | Every **10 stamps** unlocks a new place to drive, picked under the game. The locations stay secret (**???**) until you are next in line to unlock them. Each one works by day and by night. |
 
 ---
 
