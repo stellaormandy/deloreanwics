@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cute 80s arcade, a little cheesy on purpose
+   IDEA: a time machine arcade cabinet parked under an 80s sunset
+   PICTURE: big mint coupe on a scrolling road, striped sun, palms, wheels spin with your mouse
+   COLOUR and TYPE: dusk plum ground, sunset orange and hot pink, mint car; chrome Press Start 2P title + VT323
+   LAYOUT: chrome title, the screen as hero, gauges, start button, three-step how-to */
+:root{color-scheme:dark;--bg:#1b1030;--ink:#fbeaff;--pink:#ff4f9a;--mint:#6fe3c8;--sun:#ffc15e;--panel:#2c1748;--lcd:#9dffc2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 "VT323",monospace;overflow-x:clip;
+  background-image:radial-gradient(#3a2160 1.5px,transparent 1.5px);background-size:18px 18px}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px)}
+.logo{text-align:center;margin:0 0 6px}
+.logo h1{display:inline-block;margin:0;font:clamp(28px,7vw,60px)/1.1 "Press Start 2P",monospace;letter-spacing:2px;
+  background:linear-gradient(180deg,#ffffff 0%,#d9f3ff 38%,#6f8fe0 50%,#2a3f8f 54%,#bfe8ff 72%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 3px 0 var(--pink)) drop-shadow(0 0 14px rgba(255,79,154,.45))}
+.logo .tag{display:block;margin-top:10px;font:clamp(10px,2vw,14px)/1.4 "Press Start 2P",monospace;color:var(--sun);text-shadow:2px 2px 0 #7a2050}
+.sub{text-align:center;margin:8px 0 22px;font-size:22px;color:#e7c9ff}
+.cab{background:linear-gradient(#3b1f5e,var(--panel));padding:clamp(10px,2vw,18px);border-radius:14px;border:3px solid #5b3585;box-shadow:0 8px 0 #120820,0 0 40px rgba(255,79,154,.18)}
+.screen{position:relative;border:4px solid #000;border-radius:6px;overflow:hidden;touch-action:none;cursor:crosshair}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges}
+.prompt{position:absolute;left:0;right:0;top:7%;text-align:center;font:clamp(10px,2.2vw,16px)/1.4 "Press Start 2P",monospace;color:#fff;text-shadow:2px 2px 0 #7a2050;pointer-events:none}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.g{background:#0e0716;border:3px solid #5b3585;border-radius:6px;padding:6px 10px;color:var(--lcd)}
+.g small{display:block;font-size:16px;color:#ff9ccc}
+.g b{font:clamp(12px,2.6vw,20px)/1.6 "Press Start 2P",monospace;font-weight:400;white-space:nowrap;text-shadow:0 0 6px rgba(157,255,194,.6)}
+.bar{height:10px;background:#2b1d3a;border-radius:2px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun));transform-origin:left}
+.go{display:block;width:100%;margin-top:12px;min-height:56px;border:0;border-radius:8px;background:var(--pink);color:#fff;
+  font:clamp(14px,3vw,20px) "Press Start 2P",monospace;cursor:pointer;box-shadow:0 6px 0 #a3205f;text-shadow:2px 2px 0 #a3205f}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a3205f}
+.go:disabled{background:#6a5585;box-shadow:0 6px 0 #3f3052;text-shadow:none;cursor:default}
+.go:focus-visible,.x:focus-visible,.again:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.how div{background:#2c1748;border:3px solid #ff9ccc;border-radius:8px;padding:12px 14px;box-shadow:4px 4px 0 var(--pink)}
+.how h3{font:13px/1.5 "Press Start 2P",monospace;margin:0 0 6px;color:var(--sun)}
+.how p{margin:0;font-size:19px;line-height:1.25}
+footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
+/* popup */
+.veil{position:fixed;inset:0;background:rgba(14,7,22,.7);display:none;place-items:center;padding:16px;z-index:5}
+.veil.on{display:grid}
+.win{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff8fb;color:#2b1b33;border:4px solid #2b1b33;border-radius:8px;box-shadow:8px 8px 0 var(--pink);animation:pop .35s steps(5)}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(90deg,var(--pink),#ff8a4c);color:#fff;padding:6px 6px 6px 12px;border-bottom:4px solid #2b1b33;font-size:20px}
+.tb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{width:36px;height:36px;border:3px solid #2b1b33;background:#fff;color:#2b1b33;font:14px "Press Start 2P",monospace;cursor:pointer;flex:none}
+.body{padding:18px 20px 20px}
+.yr{font:clamp(26px,7vw,40px)/1.2 "Press Start 2P",monospace;color:#2b1b33;text-shadow:3px 3px 0 var(--mint);margin:0 0 4px}
+.ttl{font:clamp(12px,2.6vw,15px)/1.5 "Press Start 2P",monospace;color:#c4407a;margin:0 0 10px}
+.kick{margin:0 0 12px;font-size:19px;color:#6a5585}
+.fact{font-size:22px;line-height:1.28;margin:0 0 16px}
+.again{min-height:48px;padding:0 18px;border:3px solid #2b1b33;border-radius:6px;background:var(--mint);font:13px "Press Start 2P",monospace;color:#2b1b33;cursor:pointer;box-shadow:3px 3px 0 #2b1b33}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:600px){.dash{grid-template-columns:1fr 1fr}.dash .g:last-child{grid-column:1/-1}.how{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.win{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><h1>TIME DRIVE</h1><span class="tag">AN 80s TIME MACHINE</span></div>
+  <p class="sub">The faster you wiggle, the further back you go.</p>
+
+  <div class="cab">
+    <div class="screen" id="screen">
+      <canvas id="c" width="192" height="108" aria-label="Pixel art car on a road under an 80s sunset"></canvas>
+      <div class="prompt" id="prompt">PRESS START</div>
+    </div>
+    <div class="dash">
+      <div class="g"><small>Speed</small><b id="spd">0 km/h</b></div>
+      <div class="g"><small>Destination</small><b id="dest">----</b></div>
+      <div class="g"><small>Fuel (time left)</small><div class="bar"><i id="fuel"></i></div></div>
+    </div>
+    <button class="go" id="go">START</button>
+  </div>
+
+  <div class="how">
+    <div><h3>1. Start</h3><p>Hit start (or press space). The engine turns over and the wheels begin to spin.</p></div>
+    <div><h3>2. Wiggle</h3><p>Move your mouse or drag your finger as fast as you can for 5 seconds.</p></div>
+    <div><h3>3. Arrive</h3><p>Your speed picks a year between 1955 and today, and a postcard from then pops up.</p></div>
+  </div>
+  <footer>Made for the WICS vibe coding night</footer>
+</div>
+
+<div class="veil" id="veil">
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="yr">
+    <div class="tb"><span id="fname">postcard.txt</span><button class="x" id="x" aria-label="Close">X</button></div>
+    <div class="body">
+      <p class="yr" id="yr"></p>
+      <p class="ttl" id="ttl"></p>
+      <p class="kick" id="kick"></p>
+      <p class="fact" id="fact"></p>
+      <button class="again" id="again">DRIVE AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const NOW = 2026, DRIVE_MS = 5000, MAX_SPEED = 3000; // px per second that counts as "flat out"
+const OLDEST = 1955, NEWEST = 2022;                  // the timeline you can reach
+const FACTS = [
+  {y:2022,h:"Postcards from deep space",t:"The James Webb Space Telescope sent back its first full-colour images. Its main mirror is 6.5 m across, made of 18 gold-coated hexagons that unfolded in space like origami. It works about 1.5 million km from Earth, where it can see light from some of the first galaxies ever formed."},
+  {y:2019,h:"Say cheese, black hole",t:"Scientists revealed the first ever image of a black hole, in the galaxy M87. Telescopes all over the world were linked together to act like one Earth-sized telescope. Computer scientist Katie Bouman helped develop the algorithms that turned the data into that glowing orange ring."},
+  {y:2016,h:"Everyone went outside",t:"Pokémon Go launched and suddenly millions of people were wandering parks, streets and campuses staring at their phones. It was the moment augmented reality went mainstream, and it became one of the fastest-downloaded apps ever."},
+  {y:2012,h:"Seven minutes of terror",t:"NASA's Curiosity rover landed on Mars. A rocket-powered \"sky crane\" lowered the car-sized rover to the ground on cables, then flew away. Signals take about 14 minutes to reach Earth, so the landing was already over before mission control heard it had started."},
+  {y:2010,h:"Filters for everyone",t:"Instagram launched, and it only worked on the iPhone. Square photos and vintage filters made phone pictures look like old film, and about a million people signed up in its first couple of months."},
+  {y:2007,h:"One more thing",t:"Apple unveiled the first iPhone. It had no App Store (that came in 2008) and couldn't even copy and paste until a 2009 update. It also had no 3G, which is wild for a phone that changed everything."},
+  {y:2005,h:"Me at the zoo",t:"YouTube went live. The very first video, uploaded by co-founder Jawed Karim, is 19 seconds of him standing in front of the elephants at the San Diego Zoo. It is still online and has hundreds of millions of views."},
+  {y:2004,h:"The dorm-room network",t:"\"TheFacebook\" launched from a Harvard dorm room, and at first only Harvard students could join. It slowly opened to other universities, and anyone over 13 with an email address couldn't sign up until 2006."},
+  {y:2001,h:"1,000 songs in your pocket",t:"Apple released the first iPod with a 5 GB hard drive and a mechanical scroll wheel. Before this, carrying your music meant a CD player and a stack of discs that skipped every time you went over a bump."},
+  {y:1998,h:"Start-up in a garage",t:"Google was founded by Larry Page and Sergey Brin. Their first office was a rented garage in Menlo Park, California, owned by Susan Wojcicki. She joined the company soon after and later became the CEO of YouTube."},
+  {y:1996,h:"Hello, Dolly",t:"Dolly the sheep was born in Scotland, the first mammal ever cloned from an adult cell. Scientists named her after country singer Dolly Parton. She went on to have six lambs of her own."},
+  {y:1991,h:"www, day one",t:"The first website went live at CERN in Switzerland. Tim Berners-Lee built it to explain what the World Wide Web was and how to make your own pages. There were no pictures, just text and blue links."},
+  {y:1990,h:"Blurry glasses",t:"The Hubble Space Telescope launched, and the first pictures came back blurry because its mirror was ground very slightly wrong. In 1993 astronauts flew up and fitted it with corrective optics, basically giving a telescope glasses."},
+  {y:1989,h:"Pocket-sized gaming",t:"Nintendo released the Game Boy. In North America it came bundled with Tetris, which made it a hit with adults as well as kids. It ran on four AA batteries and its screen could only show four shades of green."},
+  {y:1985,h:"Dot-com, number one",t:"The very first .com domain, symbolics.com, was registered in March. Later that year Microsoft released Windows 1.0. Hardly anyone had heard of the internet, and big shoulder pads were very much in."},
+  {y:1984,h:"The brick phone",t:"The first handheld cell phone, the Motorola DynaTAC 8000X, went on sale. It cost nearly $4,000, weighed about 800 g, took around 10 hours to charge and gave you about 30 minutes of talk time."},
+  {y:1983,h:"Ride, Sally Ride",t:"Physicist Sally Ride became the first American woman in space, aboard the Space Shuttle Challenger. On the mission she ran the shuttle's robotic arm, which she had helped to develop."},
+  {y:1979,h:"Music on the move",t:"Sony released the Walkman. The first model had two headphone jacks so you could share music with a friend, plus a \"hotline\" button that turned the volume down so you could talk to each other over it."},
+  {y:1977,h:"A mixtape for aliens",t:"NASA launched Voyager 1 and 2. Each one carries a golden record with greetings in 55 languages, music and sounds from Earth. Voyager 1 is now in interstellar space, the farthest human-made object ever."},
+  {y:1973,h:"The first mobile call",t:"Motorola engineer Martin Cooper made the first public call from a handheld cell phone, standing on a New York street. He called his rival at Bell Labs to let him know who had got there first."},
+  {y:1971,h:"You've got mail",t:"Ray Tomlinson sent the first email between two computers on ARPANET. He chose the @ sign to separate the person's name from the computer's. He later said he couldn't remember what the first message said."},
+  {y:1969,h:"One small step",t:"Apollo 11 landed on the Moon. Margaret Hamilton led the team that wrote the onboard flight software, and there is a famous photo of her standing next to a printed stack of code as tall as she is."},
+  {y:1963,h:"Hey, it's Valentina",t:"Valentina Tereshkova became the first woman in space. She orbited Earth 48 times over almost three days, and she is still the only woman ever to have flown a solo space mission."},
+  {y:1955,h:"Black Sunday",t:"Disneyland opened in California, and day one was chaos. Thousands of people showed up with fake tickets, it was so hot that the fresh asphalt went soft under people's heels, and some rides broke down. Adult admission was $1."}
+];
+// speed (px/s) -> how many years back (linear across the timeline) -> nearest fact
+const pick = (avg, jitter=0) => {
+  const t = Math.min(1, avg / MAX_SPEED);
+  const target = NEWEST - t * (NEWEST - OLDEST) + jitter;
+  let best = FACTS[0], bd = 1e9;
+  for (const f of FACTS) { const d = Math.abs(f.y - target); if (d < bd) { bd = d; best = f; } }
+  return best;
+};
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d'), W = 192, H = 108;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let phase = 'idle', startT = 0, total = 0, last = null, samples = [], live = 0;
+let wheelA = 0, scroll = 0, puffs = [], warpT = 0, now = performance.now();
+
+// ---- mouse / touch speed tracking ----
+$('screen').addEventListener('pointerdown', e => { last = {x:e.clientX, y:e.clientY}; });
+addEventListener('pointermove', e => {
+  if (last) {
+    const d = Math.hypot(e.clientX - last.x, e.clientY - last.y);
+    samples.push({t: performance.now(), d});
+    if (phase === 'drive') total += d;
+  }
+  last = {x:e.clientX, y:e.clientY};
+});
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && phase === 'idle' && !$('veil').classList.contains('on')) { e.preventDefault(); start(); }
+  else if (phase === 'drive') { total += 45; samples.push({t: performance.now(), d: 45}); } // keyboard mashing counts too
+});
+
+function start(){
+  phase = 'drive'; startT = performance.now(); total = 0; samples = [];
+  $('go').disabled = true; $('go').textContent = 'WIGGLE!';
+  $('prompt').textContent = 'WIGGLE YOUR MOUSE!';
+}
+function finish(){
+  const avg = total / (DRIVE_MS / 1000);
+  const f = pick(avg, (Math.random() - .5) * 4);
+  phase = 'warp'; warpT = performance.now();
+  $('prompt').textContent = '';
+  setTimeout(() => show(f, avg), calm ? 300 : 1400);
+}
+function show(f, avg){
+  phase = 'idle';
+  $('yr').textContent = f.y;
+  $('ttl').textContent = f.h;
+  $('kick').textContent = `You hit ${Math.round(avg/12)} km/h and went ${NOW - f.y} years back.`;
+  $('fact').textContent = f.t;
+  $('fname').textContent = `postcard_from_${f.y}.txt`;
+  $('veil').classList.add('on'); $('again').focus();
+  $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = 'PRESS START';
+  $('dest').textContent = '----'; $('fuel').style.transform = 'scaleX(1)';
+}
+const close = () => { $('veil').classList.remove('on'); $('go').focus(); };
+$('go').onclick = start;
+$('x').onclick = close;
+$('again').onclick = () => { close(); start(); };
+$('veil').addEventListener('click', e => { if (e.target.id === 'veil') close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+// ---- pixel drawing helpers ----
+const px = (x,y,w,h,c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+function disc(cx, cy, r, c){ for (let y=-r; y<=r; y++) for (let x=-r; x<=r; x++) if (x*x+y*y <= r*r+r*.8) px(cx+x, cy+y, 1, 1, c); }
+const wrap = (v, m) => ((v % m) + m) % m;
+
+function sky(){
+  const bands = ['#241a4d','#4b2266','#8e2a78','#d9406f','#ff7a4a','#ffbf5a'];
+  for (let y=0; y<62; y++){
+    const b = Math.min(5, Math.floor(y/11));
+    px(0,y,W,1,bands[b]);
+    if (y % 11 === 10 && b < 5) for (let x=(y%2); x<W; x+=2) px(x,y,1,1,bands[b+1]); // dither
+  }
+  // big striped sunset sun
+  for (let y=-24; y<=24; y++) for (let x=-24; x<=24; x++){
+    const sy = 50 + y; if (sy >= 62 || x*x+y*y > 600) continue;
+    if (y > -2 && (y % 4 === 0 || (y > 6 && y % 4 === 1))) continue;
+    px(96+x, sy, 1, 1, y < -10 ? '#fff1a8' : y < 0 ? '#ffc15e' : '#ff7fa8');
+  }
+  // stars
+  [[14,6],[40,14],[150,5],[176,18],[122,10],[66,4],[100,3],[186,8]].forEach(([x,y],i)=>{
+    if (Math.sin(now/400 + i*1.7) > .1) { px(x,y,1,1,'#fff'); if (i%2) { px(x-1,y,1,1,'#ffb3d9'); px(x+1,y,1,1,'#ffb3d9'); } }
+  });
+}
+function hills(off, base, amp, col, k){
+  for (let x=0; x<W; x++){
+    const s = x + off;
+    const h = Math.round(amp + amp*.6*Math.sin(s*k) + amp*.35*Math.sin(s*k*2.7+1));
+    px(x, base-h, 1, h, col);
+  }
+}
+function palm(x, base){
+  const c = '#1e0f33';
+  for (let i=0;i<20;i++) px(x + Math.round(Math.sin(i/7)*2), base - i, 2, 1, c);    // trunk
+  const tx = x + 2, ty = base - 20;
+  [[-1,0],[1,0],[-.7,.5],[.7,.5],[-.4,-.6],[.4,-.6]].forEach(([dx,dy])=>{
+    for (let r=0;r<9;r++) px(tx + dx*r, ty + dy*r + (r*r)/14, 2, 1, c);             // fronds droop
+  });
+}
+function ground(){
+  px(0,62,W,18,'#3a1a52');                           // dusk field
+  for (let i=0;i<7;i++){ const y = 62 + Math.round((i*i)*.42); px(0,y,W,1,'#5b2470'); } // 80s grid
+  const go = wrap(scroll*.6, 10);                     // grid lines fan out from the sun and slide with speed
+  for (let i=-14;i<=14;i++) for (let y=62;y<80;y++){ const x = 96 + (i*10 - go) * (.3 + (y-62)/9); if (x>=0 && x<W) px(x,y,1,1,'#5b2470'); }
+  [10,70,135,180].forEach((p,i)=> palm(wrap(p - scroll*.5, W+40) - 20, 79 - (i%2)*2));
+  px(0,80,W,22,'#221433');                           // road
+  px(0,80,W,1,'#ff4f9a'); px(0,101,W,1,'#ff4f9a');   // neon curbs
+  for (let i=0;i<8;i++){ const x = wrap(i*30 - scroll, 240) - 24; px(x,91,14,2,'#ffc15e'); } // lane dashes
+  px(0,102,W,6,'#3a1a52');
+  for (let i=0;i<20;i++){ const x = wrap(i*17 - scroll*1.3, W+10) - 5; px(x,103+(i%2)*2,1,2,'#5b2470'); }
+}
+
+// ---- the car: designed in "car space" then scaled up so it fills the screen ----
+const S = 1.5, OX = 96, OY = 89;                     // scale and where the rear-wheel line sits
+const q = (x,y,w,h,c) => px(OX + (x-97)*S, OY + (y-92)*S, Math.ceil(w*S), Math.ceil(h*S), c);
+function wheel(lx, a, by){
+  const cx = Math.round(OX + (lx-97)*S), cy = Math.round(OY + by);
+  disc(cx, cy, 14, '#120a1c');                       // arch shadow
+  disc(cx, cy, 12, '#2b1b33');                       // tire
+  disc(cx, cy, 8, '#d9d2e6');                        // rim
+  disc(cx, cy, 5, '#b9afcc');
+  for (let k=0;k<4;k++){                             // spokes
+    const ang = a + k*1.5708;
+    for (let r=1.5; r<=8; r+=.5) px(cx + Math.cos(ang)*r, cy + Math.sin(ang)*r, 1, 1, '#7a6f92');
+  }
+  px(cx + Math.cos(a)*10 - 1, cy + Math.sin(a)*10 - 1, 3, 3, '#ff4f9a'); // pink marker shows the spin
+  px(cx-1, cy-1, 3, 3, '#fff');
+}
+function car(bob, glow){
+  const b = bob / S;                                 // bob in car-space
+  q(56, 99, 86, 2, 'rgba(10,4,20,.45)');             // shadow
+  // cabin (trapezoid)
+  for (let y=0; y<14; y++){
+    const l = Math.round(84 - y*.9), r = Math.round(112 + y*.7);
+    q(l, 66+y+b, r-l, 1, '#fff6f0');
+    if (y > 1 && y < 13){ q(l+2, 66+y+b, 13 + Math.round(y*.2), 1, '#7fd8ff'); q(l+19, 66+y+b, r-l-21, 1, '#7fd8ff'); }
+  }
+  q(86, 69+b, 2, 4, '#e6f7ff'); q(105, 69+b, 2, 4, '#e6f7ff'); // window shine
+  // antenna with a heart
+  q(118, 58+b, 1, 9, '#2b1b33'); q(116, 55+b, 2, 2, '#ff4f9a'); q(119, 55+b, 2, 2, '#ff4f9a'); q(117, 56+b, 3, 2, '#ff4f9a'); q(118, 58+b, 1, 1, '#ff4f9a');
+  // body
+  q(60, 80+b, 76, 12, '#6fe3c8');
+  q(58, 82+b, 2, 9, '#6fe3c8'); q(136, 82+b, 3, 8, '#6fe3c8'); q(139, 84+b, 1, 5, '#6fe3c8');
+  q(60, 80+b, 76, 1, '#b8fbe9');                     // light edge
+  q(58, 90+b, 82, 2, '#3fb39c');                     // underside
+  q(60, 84+b, 78, 2, '#ff4f9a');                     // racing stripe
+  q(60, 86+b, 78, 1, '#ffc15e');                     // second stripe, very 80s
+  q(98, 81+b, 1, 9, '#3fb39c'); q(92, 82+b, 4, 1, '#2b1b33'); // door + handle
+  q(136, 81+b, 3, 3, glow ? '#fffbe0' : '#ffc15e');  // headlight
+  q(58, 81+b, 2, 3, '#ff3355');                      // tail light
+  q(55, 88+b, 4, 2, '#8a7fa0');                      // exhaust pipe
+  if (glow) for (let i=0;i<34;i++) px(OX + 43*S + i, OY + (81-92)*S + bob - (i>>2), 1, 4 + (i>>1), `rgba(255,243,176,${.45 - i*.013})`);
+  wheel(76, wheelA, bob); wheel(120, wheelA, bob);
+}
+function bolt(seed){                                 // a jagged lightning bolt for the time jump
+  let x = 40 + (seed*53 % 110), y = 0;
+  ctx.fillStyle = '#ffffff';
+  while (y < 90){ const nx = x + ((seed = (seed*9301+49297)%233280) / 233280 - .5) * 14; for (let i=0;i<6;i++) ctx.fillRect(Math.round(x + (nx-x)*i/6), y+i, 2, 1); x = nx; y += 6; }
+}
+
+function frame(t){
+  const dt = Math.min(.05, (t - now) / 1000); now = t;
+  // live speed from the last 250 ms of movement
+  samples = samples.filter(s => t - s.t < 250);
+  live += ((samples.reduce((a,s) => a + s.d, 0) / .25) - live) * .2;
+
+  let world = 0;
+  if (phase === 'drive'){
+    const el = t - startT;
+    world = 25 + live / 8;
+    wheelA += dt * (3 + live / 60);
+    $('fuel').style.transform = `scaleX(${Math.max(0, 1 - el / DRIVE_MS)})`;
+    $('dest').textContent = pick(total / Math.max(.4, el / 1000)).y;
+    if (el >= DRIVE_MS) finish();
+  } else if (phase === 'warp'){
+    world = 400; wheelA += dt * 60;
+  }
+  scroll += world * dt;
+  $('spd').textContent = `${phase === 'idle' ? 0 : Math.round(live/12)} km/h`;
+
+  sky();
+  hills(scroll*.15, 62, 8, '#5b2470', .05);
+  hills(scroll*.3 + 40, 62, 4, '#3a1a52', .09);
+  ground();
+
+  // exhaust puffs
+  if (phase !== 'idle' && Math.random() < .45) puffs.push({x:OX + (54-97)*S, y:OY + (89-92)*S, r:1 + Math.random()*2, life:1});
+  puffs.forEach(p => { p.x -= (20 + world*.5) * dt; p.y -= 6*dt; p.life -= dt*1.5; });
+  puffs = puffs.filter(p => p.life > 0);
+  puffs.forEach(p => disc(p.x, p.y, Math.round(p.r + (1-p.life)*3), `rgba(255,230,245,${p.life*.6})`));
+
+  // speed streaks when you're really moving
+  if ((phase === 'drive' && live > 900) || phase === 'warp'){
+    for (let i=0;i<7;i++){ const yy = 58 + ((i*7 + Math.floor(t/40)) % 36); const len = 10 + (i*13 % 20); px(34 - len - (i*9 % 20), yy, len, 1, i%2 ? '#ffc15e' : '#ff7fa8'); }
+  }
+
+  const bob = phase === 'idle' ? (calm ? 0 : Math.round(Math.sin(t/600)*.6)) : (Math.sin(t/60) > 0 ? 0 : -1);
+  car(bob, phase !== 'idle');
+
+  // time jump: lightning, rings, then white-out
+  if (phase === 'warp' && !calm){
+    const k = Math.max(0, (t - warpT) / 1400);
+    if (Math.floor(t/90) % 3 === 0) bolt(Math.floor(t/90));
+    for (let r=0; r<3; r++){ const rr = (k*170 + r*30) % 170; ctx.strokeStyle = `rgba(255,255,255,${.8 - rr/210})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(96, 80, rr, 0, 7); ctx.stroke(); }
+    if (k > .6){ ctx.fillStyle = `rgba(255,255,255,${Math.min(1,(k-.6)*2.5)})`; ctx.fillRect(0,0,W,H); }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
