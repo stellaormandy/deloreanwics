@@ -9,7 +9,7 @@ No install needed. It works on laptops and phones. Turn your sound on!
 A cute pixel-art time machine built for **WICS Hack to the Future**. Press start, wiggle your mouse like your flux is on the line, and the faster you go, the further back in time you land. You arrive with a postcard: a fun fact from the year you crashed into.
 
 ```
-   1955 ◄━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2022
+   1510 ◄━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2022
    flat out                       wiggle harder                  barely moving
 ```
 
