@@ -18,11 +18,10 @@ body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);fo
   background-image:radial-gradient(#1a2347 1.5px,transparent 1.5px);background-size:18px 18px}
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(12px,2.5vw,24px) max(4vw,14px)}
 .logo{text-align:center;margin:0 0 14px}
-.logo h1{display:inline-block;margin:0;font:clamp(28px,7vw,60px)/1.1 "Press Start 2P",monospace;letter-spacing:2px;
+.logo h1{display:inline-block;margin:0;background:none!important;font:clamp(28px,7vw,60px)/1.1 "Press Start 2P",monospace;letter-spacing:2px;
   background:linear-gradient(180deg,#ffffff 0%,#d9f3ff 38%,#6f8fe0 50%,#2a3f8f 54%,#bfe8ff 72%,#ffffff 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(3px 3px 0 var(--pink)) drop-shadow(0 0 14px rgba(255,106,26,.45))}
-.logo h1 img{display:block;width:min(340px,72vw);height:auto;margin:0 auto;filter:drop-shadow(0 0 22px rgba(255,140,40,.35))}
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.logo h1 img{display:block;width:min(340px,72vw);height:auto;margin:0 auto}
 .logo .tag{display:block;margin-top:4px;font:clamp(10px,2vw,14px)/1.4 "Press Start 2P",monospace;color:var(--sun);text-shadow:2px 2px 0 #7a2a00}
 .sub{text-align:center;margin:8px 0 22px;font-size:22px;color:#c9d6ff}
 .cab{background:linear-gradient(#1f2848,var(--panel));padding:clamp(10px,2vw,18px);border-radius:14px;border:3px solid #3a4a7a;box-shadow:0 8px 0 #05070f,0 0 40px rgba(255,106,26,.18)}
@@ -131,6 +130,9 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .ttl{font:clamp(12px,2.6vw,15px)/1.5 "Press Start 2P",monospace;color:#d9480f;margin:0 0 10px}
 .kick{margin:0 0 12px;font-size:19px;color:#4a5578}
 .fact{font-size:22px;line-height:1.28;margin:0 0 16px}
+.tod{position:absolute;top:8px;left:8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:2px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(8,11,23,.55);cursor:pointer}
+.tod svg{width:24px;height:24px;shape-rendering:crispEdges}
+.tod:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .snd{position:absolute;top:8px;right:8px;min-height:36px;padding:0 10px;border:2px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(8,11,23,.7);color:#fff;font:10px "Press Start 2P",monospace;cursor:pointer}
 .snd[aria-pressed=false]{color:#8f9cc4;border-color:#3a4a7a}
 .snd:focus-visible,.share:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -161,6 +163,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <div class="screen" id="screen">
       <canvas id="c" width="192" height="108" aria-label="Pixel art car on a road under an 80s sunset"></canvas>
       <div class="prompt" id="prompt">PRESS START</div>
+      <button class="tod" id="tod" aria-label="Switch to day"></button>
       <button class="snd" id="snd" aria-pressed="true">SOUND ON</button>
     </div>
     <div class="dash">
@@ -602,8 +605,30 @@ const px = (x,y,w,h,c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.
 function disc(cx, cy, r, c){ for (let y=-r; y<=r; y++) for (let x=-r; x<=r; x++) if (x*x+y*y <= r*r+r*.8) px(cx+x, cy+y, 1, 1, c); }
 const wrap = (v, m) => ((v % m) + m) % m;
 
+// ---- day / night: only the scenery behind the car changes ----
+const SCENES = {
+  night: {bands:['#0a0e2a','#141c4f','#23307a','#7a3a5a','#e0581f','#ffa21a'], sun:['#fff1a8','#ffc21a','#ff7a2a'], stripes:true, stars:true, clouds:false,
+          hillFar:'#2a3c96', hillNear:'#121638', field:'#121638', grid:'#2a3c96', palm:'#070a1a', road:'#1a1a24', dash:'#ffc21a', fore:'#121638', tuft:'#2a3c96'},
+  day:   {bands:['#3f9cff','#5eaeff','#7fc1ff','#a2d4ff','#c8e7ff','#fff0c8'], sun:['#fffbe0','#fff2a0','#ffe066'], stripes:false, stars:false, clouds:true,
+          hillFar:'#7aa9c9', hillNear:'#4f9a63', field:'#78c96a', grid:'#62b257', palm:'#2c6b3c', road:'#4b4b57', dash:'#ffe066', fore:'#6dbd5c', tuft:'#4f9f45'}
+};
+let tod = 'night';
+try { if (localStorage.getItem('ftf-tod') === 'day') tod = 'day'; } catch (e) {}
+const SUN_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="4" width="4" height="4" fill="#ffd23f"/><rect x="3" y="5" width="6" height="2" fill="#ffd23f"/><rect x="5" y="3" width="2" height="6" fill="#ffd23f"/><rect x="5" y="0" width="2" height="2" fill="#ffd23f"/><rect x="5" y="10" width="2" height="2" fill="#ffd23f"/><rect x="0" y="5" width="2" height="2" fill="#ffd23f"/><rect x="10" y="5" width="2" height="2" fill="#ffd23f"/><rect x="1" y="1" width="2" height="2" fill="#ffd23f"/><rect x="9" y="1" width="2" height="2" fill="#ffd23f"/><rect x="1" y="9" width="2" height="2" fill="#ffd23f"/><rect x="9" y="9" width="2" height="2" fill="#ffd23f"/></svg>';
+const MOON_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="1" fill="#e8eeff"/><rect x="2" y="2" width="4" height="1" fill="#e8eeff"/><rect x="1" y="3" width="4" height="6" fill="#e8eeff"/><rect x="2" y="9" width="4" height="1" fill="#e8eeff"/><rect x="4" y="10" width="4" height="1" fill="#e8eeff"/><rect x="5" y="3" width="1" height="1" fill="#e8eeff"/><rect x="5" y="8" width="1" height="1" fill="#e8eeff"/><rect x="2" y="5" width="1" height="1" fill="#b9c4e6"/></svg>';
+function drawTod(){
+  // the button shows what you'll switch TO: a sun at night, a moon by day
+  $('tod').innerHTML = tod === 'night' ? SUN_ICON : MOON_ICON;
+  $('tod').setAttribute('aria-label', tod === 'night' ? 'Switch to day' : 'Switch to night');
+  cv.setAttribute('aria-label', `Pixel art car on a road, ${tod === 'night' ? 'under an 80s sunset at night' : 'on a sunny day'}`);
+}
+$('tod').addEventListener('click', e => { e.stopPropagation(); tod = tod === 'night' ? 'day' : 'night'; try { localStorage.setItem('ftf-tod', tod); } catch (err) {} drawTod(); });
+$('tod').addEventListener('pointerdown', e => e.stopPropagation());
+drawTod();
+function cloud(x, y){ const c = '#ffffff'; px(x+3,y,8,1,c); px(x+1,y+1,13,2,c); px(x,y+3,17,2,c); px(x+2,y+5,12,1,'#e3f1ff'); }
+
 function sky(){
-  const bands = ['#0a0e2a','#141c4f','#23307a','#7a3a5a','#e0581f','#ffa21a'];
+  const SC = SCENES[tod], bands = SC.bands;
   for (let y=0; y<62; y++){
     const b = Math.min(5, Math.floor(y/11));
     px(0,y,W,1,bands[b]);
@@ -612,11 +637,12 @@ function sky(){
   // big striped sunset sun
   for (let y=-24; y<=24; y++) for (let x=-24; x<=24; x++){
     const sy = 50 + y; if (sy >= 62 || x*x+y*y > 600) continue;
-    if (y > -2 && (y % 4 === 0 || (y > 6 && y % 4 === 1))) continue;
-    px(96+x, sy, 1, 1, y < -10 ? '#fff1a8' : y < 0 ? '#ffc21a' : '#ff7a2a');
+    if (SC.stripes && y > -2 && (y % 4 === 0 || (y > 6 && y % 4 === 1))) continue;
+    px(96+x, sy, 1, 1, y < -10 ? SC.sun[0] : y < 0 ? SC.sun[1] : SC.sun[2]);
   }
-  // stars
-  [[14,6],[40,14],[150,5],[176,18],[122,10],[66,4],[100,3],[186,8]].forEach(([x,y],i)=>{
+  // clouds by day, stars by night
+  if (SC.clouds) [[20,10],[120,6],[70,20],[165,16]].forEach(([x,y],i) => cloud(wrap(x - scroll*(.04 + i*.01) - now/900*(1+i%2), W+40) - 20, y));
+  if (SC.stars) [[14,6],[40,14],[150,5],[176,18],[122,10],[66,4],[100,3],[186,8]].forEach(([x,y],i)=>{
     if (Math.sin(now/400 + i*1.7) > .1) { px(x,y,1,1,'#fff'); if (i%2) { px(x-1,y,1,1,'#9fd8ff'); px(x+1,y,1,1,'#9fd8ff'); } }
   });
 }
@@ -628,7 +654,7 @@ function hills(off, base, amp, col, k){
   }
 }
 function palm(x, base){
-  const c = '#070a1a';
+  const c = SCENES[tod].palm;
   for (let i=0;i<20;i++) px(x + Math.round(Math.sin(i/7)*2), base - i, 2, 1, c);    // trunk
   const tx = x + 2, ty = base - 20;
   [[-1,0],[1,0],[-.7,.5],[.7,.5],[-.4,-.6],[.4,-.6]].forEach(([dx,dy])=>{
@@ -636,16 +662,17 @@ function palm(x, base){
   });
 }
 function ground(){
-  px(0,62,W,18,'#121638');                           // dusk field
-  for (let i=0;i<7;i++){ const y = 62 + Math.round((i*i)*.42); px(0,y,W,1,'#2a3c96'); } // 80s grid
+  const SC = SCENES[tod];
+  px(0,62,W,18,SC.field);                            // field
+  for (let i=0;i<7;i++){ const y = 62 + Math.round((i*i)*.42); px(0,y,W,1,SC.grid); } // 80s grid
   const go = wrap(scroll*.6, 10);                     // grid lines fan out from the sun and slide with speed
-  for (let i=-14;i<=14;i++) for (let y=62;y<80;y++){ const x = 96 + (i*10 - go) * (.3 + (y-62)/9); if (x>=0 && x<W) px(x,y,1,1,'#2a3c96'); }
+  for (let i=-14;i<=14;i++) for (let y=62;y<80;y++){ const x = 96 + (i*10 - go) * (.3 + (y-62)/9); if (x>=0 && x<W) px(x,y,1,1,SC.grid); }
   [10,70,135,180].forEach((p,i)=> palm(wrap(p - scroll*.5, W+40) - 20, 79 - (i%2)*2));
-  px(0,80,W,22,'#1a1a24');                           // road
+  px(0,80,W,22,SC.road);                             // road
   px(0,80,W,1,'#ff6a1a'); px(0,101,W,1,'#ff6a1a');   // neon curbs
-  for (let i=0;i<8;i++){ const x = wrap(i*30 - scroll, 240) - 24; px(x,91,14,2,'#ffc21a'); } // lane dashes
-  px(0,102,W,6,'#121638');
-  for (let i=0;i<20;i++){ const x = wrap(i*17 - scroll*1.3, W+10) - 5; px(x,103+(i%2)*2,1,2,'#2a3c96'); }
+  for (let i=0;i<8;i++){ const x = wrap(i*30 - scroll, 240) - 24; px(x,91,14,2,SC.dash); } // lane dashes
+  px(0,102,W,6,SC.fore);
+  for (let i=0;i<20;i++){ const x = wrap(i*17 - scroll*1.3, W+10) - 5; px(x,103+(i%2)*2,1,2,SC.tuft); }
 }
 
 // ---- the car: a gull-wing steel time machine, designed in "car space" then scaled up so it fills the screen ----
@@ -770,8 +797,8 @@ function frame(t){
   $('spd').textContent = `${phase === 'idle' ? 0 : kmh(lt)} km/h`;
 
   sky();
-  hills(scroll*.15, 62, 8, '#2a3c96', .05);
-  hills(scroll*.3 + 40, 62, 4, '#121638', .09);
+  hills(scroll*.15, 62, 8, SCENES[tod].hillFar, .05);
+  hills(scroll*.3 + 40, 62, 4, SCENES[tod].hillNear, .09);
   ground();
 
   // exhaust puffs
