@@ -83,6 +83,22 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 .up[hidden],.passoff[hidden]{display:none}
 .passoff{margin:8px auto 0;max-width:60ch;text-align:center;font-size:18px;color:#8f9cc4}
 .up input{position:absolute;opacity:0;width:1px;height:1px}
+/* locations */
+.locs{margin-top:22px}
+.lhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
+.lhead h2{margin:0;font:clamp(12px,2.4vw,15px)/1.4 "Press Start 2P",monospace;color:var(--sun)}
+#lhint{font-size:19px;color:#c9d6ff}
+.lrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.loc{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:10px 6px;background:#080b17;border:3px solid #3a4a7a;border-radius:8px;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.loc svg{width:40px;height:40px;shape-rendering:crispEdges}
+.loc b{font:10px/1.3 "Press Start 2P",monospace;font-weight:400}
+.loc span{font-size:16px;line-height:1.05;color:#8fb8ff}
+.loc[aria-checked=true]{border-color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink),0 0 16px rgba(255,106,26,.35)}
+.loc[aria-checked=true] b{color:var(--sun)}
+.loc.locked{opacity:.55;cursor:default;border-style:dashed}
+.loc.fresh{animation:thump .6s steps(4)}
+.loc:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media(max-width:600px){.lrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:96px;overflow-x:auto;padding-bottom:6px}.loc{min-height:96px}}
 /* passport */
 .pass{margin-top:26px}
 .cover{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;border:3px solid #c9a227;border-radius:6px 14px 14px 6px;
@@ -150,7 +166,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 @media(max-width:600px){.drv{flex-direction:column;gap:4px;padding:6px 4px}.drv b{display:block;max-width:100%;font-size:clamp(7px,2.4vw,10px);letter-spacing:0;text-align:center;overflow-wrap:anywhere}.mode b{font-size:clamp(8px,2.6vw,11px);max-width:100%;overflow-wrap:anywhere}}
 @media(max-width:420px){.mode b{font-size:10px}}
 @media(max-width:600px){.dash{grid-template-columns:1fr 1fr}.dash .g:last-child{grid-column:1/-1}.how{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.win,.word.done,.stamp.new,.cover.bump{animation:none}.pbar i,.cbar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.win,.word.done,.stamp.new,.cover.bump,.loc.fresh{animation:none}.pbar i,.cbar i{transition:none}}
 @media(max-width:600px){.crest{width:40px;height:40px;font-size:15px}.cover{gap:12px;padding:12px}}
 </style>
 </head>
@@ -190,6 +206,10 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
    </aside>
   </div>
 
+  <section class="locs" aria-labelledby="loch">
+    <div class="lhead"><h2 id="loch">LOCATIONS</h2><span id="lhint">Unlock a new place every 10 passport stamps.</span></div>
+    <div class="lrow" id="lrow" role="radiogroup" aria-label="Location"></div>
+  </section>
   <section class="pass" id="pass">
     <button class="cover" id="cover" aria-expanded="false" aria-controls="pages">
       <span class="crest" aria-hidden="true">★</span>
@@ -297,6 +317,33 @@ let FACTS = [
   {y:1963,h:"Hey, it's Valentina",t:"Valentina Tereshkova became the first woman in space. She orbited Earth 48 times over almost three days, and she is still the only woman ever to have flown a solo space mission."},
   {y:1955,h:"Black Sunday",t:"Disneyland opened in California, and day one was chaos. Thousands of people showed up with fake tickets, it was so hot that the fresh asphalt went soft under people's heels, and some rides broke down. Adult admission was $1."}
 ];
+const LOC_ICONS = {"home": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"4\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"5\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"6\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"7\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"3\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"5\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"6\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"7\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"2\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"3\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"4\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"6\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"7\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"8\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"9\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffd23f\"/><rect x=\"2\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"3\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"4\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"5\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"6\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"7\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"8\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"9\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7a2a\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"8\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"9\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fa0\"/><rect x=\"0\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"1\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"4\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"5\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"6\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"7\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"8\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"9\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"10\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"11\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"0\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"10\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"0\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"1\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"4\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"8\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"9\" y=\"10\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"0\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"1\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"2\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"3\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"4\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"5\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"6\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"7\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"8\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"9\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"10\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/><rect x=\"11\" y=\"11\" width=\"1\" height=\"1\" fill=\"#3a4a7a\"/></svg>", "iceage": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"10\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"3\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"4\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"6\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"2\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"3\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"4\" y=\"4\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"4\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"7\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"2\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"3\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"4\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"7\" y=\"5\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"9\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"1\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"8\" y=\"6\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"0\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"1\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"2\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"3\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"4\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"7\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"8\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"9\" y=\"7\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"0\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"1\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"4\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"7\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"8\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"9\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"10\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"11\" y=\"8\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"0\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"10\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#7f95d6\"/></svg>", "dino": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"3\" y=\"0\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"4\" y=\"0\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"2\" y=\"1\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"3\" y=\"1\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"4\" y=\"1\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"5\" y=\"1\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"3\" y=\"2\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\" fill=\"#cfc0b0\"/><rect x=\"4\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff5a1a\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff5a1a\"/><rect x=\"3\" y=\"4\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"4\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff5a1a\"/><rect x=\"5\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff5a1a\"/><rect x=\"6\" y=\"4\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"2\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"3\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"4\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff5a1a\"/><rect x=\"5\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"6\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"7\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"1\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"8\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"0\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"1\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"2\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"3\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"4\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"5\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"6\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"7\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"8\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"9\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"0\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"1\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"4\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"5\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"6\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"7\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"8\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"9\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"10\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8a5a6a\"/><rect x=\"0\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"10\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"0\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"1\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"2\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"3\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"4\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"6\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"7\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"8\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"9\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"10\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/><rect x=\"11\" y=\"10\" width=\"1\" height=\"1\" fill=\"#5aa03a\"/></svg>", "neon": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"8\" y=\"0\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"2\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"8\" y=\"1\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"2\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"5\" y=\"2\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"2\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"3\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"3\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"1\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"5\" y=\"4\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"7\" y=\"4\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"4\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"4\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"1\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"4\" y=\"5\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"5\" y=\"5\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"7\" y=\"5\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"5\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"5\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"1\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"6\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"6\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"1\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"3\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"4\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"5\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"6\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"7\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"7\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"0\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"1\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"4\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"5\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"6\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"7\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"8\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"9\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"10\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"11\" y=\"8\" width=\"1\" height=\"1\" fill=\"#3af0ff\"/><rect x=\"0\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"10\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ff4fd8\"/></svg>", "candy": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"4\" y=\"0\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"0\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"0\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"0\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"3\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"8\" y=\"1\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"2\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"3\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"6\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"9\" y=\"2\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"2\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"3\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"7\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"8\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"9\" y=\"3\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"2\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"3\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"8\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"9\" y=\"4\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"3\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"8\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff7ab8\"/><rect x=\"5\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"8\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#ffffff\"/><rect x=\"0\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"1\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"2\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"3\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"4\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"6\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"7\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"8\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"9\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"10\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"11\" y=\"10\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"0\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"1\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"2\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"3\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"4\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"5\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"6\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"7\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"8\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"9\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"10\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/><rect x=\"11\" y=\"11\" width=\"1\" height=\"1\" fill=\"#7fe0e8\"/></svg>", "moon": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"4\" y=\"0\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"5\" y=\"0\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"6\" y=\"0\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"7\" y=\"0\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"3\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"4\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4fcf6a\"/><rect x=\"5\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4fcf6a\"/><rect x=\"6\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"7\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"8\" y=\"1\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"3\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"5\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"6\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4fcf6a\"/><rect x=\"7\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4fcf6a\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"4\" y=\"3\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"5\" y=\"3\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"6\" y=\"3\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"7\" y=\"3\" width=\"1\" height=\"1\" fill=\"#4aa8ff\"/><rect x=\"2\" y=\"5\" width=\"1\" height=\"1\" fill=\"#ff3355\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff3355\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#ff3355\"/><rect x=\"2\" y=\"7\" width=\"1\" height=\"1\" fill=\"#ff3355\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"0\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"1\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"10\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"11\" y=\"9\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"0\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"1\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"2\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"6\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"7\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"8\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"9\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"10\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"11\" y=\"10\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"0\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"1\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"2\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"3\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"4\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"5\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"6\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"7\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"8\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"9\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"10\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/><rect x=\"11\" y=\"11\" width=\"1\" height=\"1\" fill=\"#b4b4c2\"/></svg>", "lock": "<svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"4\" y=\"1\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"5\" y=\"1\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"6\" y=\"1\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"1\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"2\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"2\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"3\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"3\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"4\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"4\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"5\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"6\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"5\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"5\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"6\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"6\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"7\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"8\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"5\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"6\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"9\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"2\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"3\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"4\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"5\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"6\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"7\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"8\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/><rect x=\"9\" y=\"10\" width=\"1\" height=\"1\" fill=\"#8f9cc4\"/></svg>"};
+let factsReady = false;                              // don't judge unlocks until facts.csv has loaded
+function stampCount(){ return (typeof baseFacts !== 'undefined' && baseFacts ? baseFacts : FACTS).filter(f => PASS.has(fid(f))).length; }
+function renderLocs(freshKey){
+  const n = stampCount();
+  if (factsReady && n < LOCS[loc].need) loc = 'home';
+  const row = document.getElementById('lrow');
+  row.replaceChildren(...Object.entries(LOCS).map(([k, v]) => {
+    const open = n >= v.need, b = document.createElement('button');
+    b.className = 'loc' + (open ? '' : ' locked') + (k === freshKey ? ' fresh' : '');
+    b.dataset.l = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', k === loc);
+    if (!open) b.setAttribute('aria-disabled', 'true');
+    b.setAttribute('aria-label', open ? v.name : `${v.name}: unlocks at ${v.need} stamps`);
+    b.innerHTML = LOC_ICONS[open ? k : 'lock'];      // fixed icons from this file, not user data
+    const nm = document.createElement('b'); nm.textContent = v.name;
+    const st = document.createElement('span'); st.textContent = open ? (k === loc ? 'Driving here' : 'Unlocked') : `${v.need} stamps`;
+    b.append(nm, st); return b;
+  }));
+  const next = Object.values(LOCS).find(v => v.need > n);
+  document.getElementById('lhint').textContent = next ? `${next.need - n} more stamp${next.need - n === 1 ? '' : 's'} to unlock ${next.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}.` : 'Every location unlocked!';
+}
+document.getElementById('lrow').addEventListener('click', e => {
+  const b = e.target.closest('.loc'); if (!b || b.classList.contains('locked')) return;
+  loc = b.dataset.l; try { localStorage.setItem('ftf-loc', loc); } catch (err) {}
+  renderLocs(); drawTod(); document.querySelector(`.loc[data-l="${loc}"]`).focus();
+});
+
 // ---- time-travel passport: remembers every postcard you've found, in this browser ----
 const fid = f => f.y + '|' + f.h;
 let PASS = new Set();
@@ -369,7 +416,7 @@ useFacts(FACTS, 'Built-in facts'); baseFacts = FACTS;
 fetch('facts.csv').then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
   const list = parseCSV(txt);
   if (list.length){ baseFacts = list; baseLabel = 'Loaded facts.csv'; if (!customFacts) useFacts(list, baseLabel); }
-}).catch(() => {});
+}).catch(() => {}).finally(() => { factsReady = true; renderLocs(); drawTod(); });
 document.getElementById('file').addEventListener('change', e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file || phase !== 'idle') return;
   file.text().then(txt => {
@@ -559,11 +606,14 @@ function show(f, rate, t){
   if (customFacts){                                  // own spreadsheet: no passport stamps
     fillCard(f, `${how} and went ${NOW - f.y} years back.`, '', false);
   } else {
-    const id = fid(f), fresh = !PASS.has(id);
+    const id = fid(f), fresh = !PASS.has(id), before = stampCount();
     PASS.add(id); savePass(); renderPass(fresh ? id : null);
-    const got = byAge.filter(x => PASS.has(fid(x))).length;
+    const got = byAge.filter(x => PASS.has(fid(x))).length, after = stampCount();
+    const unlocked = Object.entries(LOCS).find(([k, v]) => v.need > before && v.need <= after);
+    renderLocs(unlocked ? unlocked[0] : null);
+    const extra = unlocked ? ` New location unlocked: ${unlocked[1].name}! Pick it under the game.` : '';
     fillCard(f, `${how} and went ${NOW - f.y} years back.`,
-      fresh ? `★ New passport stamp! ${got} / ${byAge.length} found.` : 'Already stamped in your passport.', fresh);
+      fresh ? `★ New passport stamp! ${got} / ${byAge.length} found.${extra}` : 'Already stamped in your passport.', fresh);
   }
   $('go').disabled = false; $('go').textContent = 'START'; $('prompt').textContent = 'PRESS START';
   $('dest').textContent = '----'; $('fuel').style.transform = 'scaleX(1)';
@@ -589,7 +639,7 @@ $('preset').addEventListener('click', () => {
     resetArmed = setTimeout(() => { resetArmed = null; btn.textContent = 'Start a new passport'; btn.classList.remove('sure'); }, 3000);
   } else {
     clearTimeout(resetArmed); resetArmed = null;
-    PASS.clear(); savePass(); renderPass();
+    PASS.clear(); savePass(); renderPass(); renderLocs(); drawTod();
     btn.textContent = 'Passport cleared'; btn.classList.remove('sure');
     setTimeout(() => btn.textContent = 'Start a new passport', 1500);
   }
@@ -641,12 +691,43 @@ function disc(cx, cy, r, c){ for (let y=-r; y<=r; y++) for (let x=-r; x<=r; x++)
 const wrap = (v, m) => ((v % m) + m) % m;
 
 // ---- day / night: only the scenery behind the car changes ----
-const SCENES = {
-  night: {bands:['#0a0e2a','#141c4f','#23307a','#7a3a5a','#e0581f','#ffa21a'], sun:['#fff1a8','#ffc21a','#ff7a2a'], stripes:true, stars:true, clouds:false,
-          hillFar:'#2a3c96', hillNear:'#121638', field:'#121638', grid:'#2a3c96', palm:'#070a1a', road:'#1a1a24', dash:'#ffc21a', fore:'#121638', tuft:'#2a3c96'},
-  day:   {bands:['#3f9cff','#5eaeff','#7fc1ff','#a2d4ff','#c8e7ff','#fff0c8'], sun:['#fffbe0','#fff2a0','#ffe066'], stripes:false, stars:false, clouds:true,
-          hillFar:'#7aa9c9', hillNear:'#4f9a63', field:'#78c96a', grid:'#62b257', palm:'#2c6b3c', road:'#4b4b57', dash:'#ffe066', fore:'#6dbd5c', tuft:'#4f9f45'}
+// ---- locations: the scenery behind the car. One unlocks every 10 passport stamps. ----
+// Each has a day and a night palette, a far layer (hills/peaks/skyline/mesas), a roadside prop and optional effects.
+const LOCS = {
+  home:   {name:'SUNSET STRIP', need:0, far:'hills', prop:'palm', grid:true,
+    night:{bands:['#0a0e2a','#141c4f','#23307a','#7a3a5a','#e0581f','#ffa21a'], sun:['#fff1a8','#ffc21a','#ff7a2a'], stripes:true, stars:true, clouds:false,
+           hillFar:'#2a3c96', hillNear:'#121638', field:'#121638', grid:'#2a3c96', prop:'#070a1a', road:'#1a1a24', dash:'#ffc21a', fore:'#121638', tuft:'#2a3c96'},
+    day:  {bands:['#3f9cff','#5eaeff','#7fc1ff','#a2d4ff','#c8e7ff','#fff0c8'], sun:['#fffbe0','#fff2a0','#ffe066'], stripes:false, stars:false, clouds:true,
+           hillFar:'#7aa9c9', hillNear:'#4f9a63', field:'#78c96a', grid:'#62b257', prop:'#2c6b3c', road:'#4b4b57', dash:'#ffe066', fore:'#6dbd5c', tuft:'#4f9f45'}},
+  iceage: {name:'ICE AGE', need:10, far:'peaks', prop:'pine', fx:'snow',
+    night:{bands:['#070b22','#0e1640','#18245e','#2c3b7a','#4a5a9a','#7f8fc4'], sun:['#f4f6ff','#dfe4f7','#c4cdea'], stripes:false, stars:true, clouds:false,
+           hillFar:'#2e3f78', cap:'#e8eeff', hillNear:'#8fa0c8', field:'#b8c6e2', prop:'#14283a', road:'#2a2d3a', dash:'#e8eeff', fore:'#c4d0ea', tuft:'#9aaad0'},
+    day:  {bands:['#7db8f5','#97c8f8','#b2d6fa','#cbe3fb','#e2effd','#f4f9ff'], sun:['#fffdf0','#fff6c8','#ffeeaa'], stripes:false, stars:false, clouds:true,
+           hillFar:'#8ea6cf', cap:'#ffffff', hillNear:'#dfe9f7', field:'#eef4fc', prop:'#2f6b4f', road:'#5a6070', dash:'#ffffff', fore:'#f2f7ff', tuft:'#cfdcf0'}},
+  dino:   {name:'DINO VALLEY', need:20, far:'volcano', prop:'fern', fx:'ptero',
+    night:{bands:['#14060a','#2a0c12','#4a1418','#7a2418','#b8401a','#f07a2a'], sun:['#ffd0a0','#ff9a5a','#ff5a2a'], stripes:false, stars:true, clouds:false,
+           hillFar:'#2a1418', hillNear:'#1a2a12', lava:'#ff7a2a', smoke:'#5a4a4a', field:'#1e2a12', prop:'#0e1a08', road:'#2a1e14', dash:'#ff9a3a', fore:'#1e2a12', tuft:'#2e3a18'},
+    day:  {bands:['#e8a060','#f0b070','#f6c482','#f9d596','#fbe3ae','#fdf0c8'], sun:['#fffbe0','#ffe88a','#ffc84a'], stripes:false, stars:false, clouds:true,
+           hillFar:'#7a5a6a', hillNear:'#4f7a3a', lava:'#ff5a1a', smoke:'#d8ccc0', field:'#6a9a3a', prop:'#2f5a22', road:'#7a5a3a', dash:'#e8c070', fore:'#5a8a30', tuft:'#3f6a22'}},
+  neon:   {name:'NEON CITY', need:30, far:'city', prop:'neonlamp', grid:true,
+    night:{bands:['#0a0420','#160a3a','#2a0f55','#4a1470','#8a1a8a','#ff3aa0'], sun:['#fff0a0','#ff9ad5','#ff3aa0'], stripes:true, stars:true, clouds:false,
+           hillFar:'#1a0f3a', hillNear:'#0e0824', lights:'#3af0ff', lights2:'#ff4fd8', field:'#0e0824', grid:'#ff3aa0', prop:'#05030f', road:'#120c1e', dash:'#3af0ff', fore:'#0e0824', tuft:'#ff3aa0'},
+    day:  {bands:['#6a8aff','#829cff','#9eb0ff','#c4b8ff','#f0c0f0','#ffd6e6'], sun:['#fffbe8','#ffd6f0','#ffaad8'], stripes:false, stars:false, clouds:true,
+           hillFar:'#7a74b8', hillNear:'#5a5494', lights:'#d8f8ff', lights2:'#ffd6f4', field:'#8a84c4', grid:'#a6a0dc', prop:'#3a3462', road:'#4a4660', dash:'#ffffff', fore:'#8a84c4', tuft:'#a6a0dc'}},
+  candy:  {name:'CANDY COAST', need:40, far:'sea', prop:'lollipop',
+    night:{bands:['#1a0f3a','#2a1650','#3e1e66','#5a2a7a','#8a3a8a','#c45a9a'], sun:['#fff6ff','#ffd6f4','#ffaee0'], stripes:false, stars:true, clouds:false,
+           sea:'#3a2a7a', foam:'#c8b8ff', tower:'#e8d8ff', stripe:'#ff5aa8', beam:'#fff6a0', field:'#5a3a6a', prop:'#ff5aa8', road:'#2a1e3a', dash:'#ffd6f4', fore:'#4a2e5a', tuft:'#7a4a8a'},
+    day:  {bands:['#ffb8e0','#ffc4e6','#ffd0ec','#ffdcf0','#e8f4ff','#d6f6ff'], sun:['#ffffff','#fff6c8','#ffe0f0'], stripes:false, stars:false, clouds:true,
+           sea:'#7fe0e8', foam:'#ffffff', tower:'#ffffff', stripe:'#ff7ab8', beam:null, field:'#ffd6e8', prop:'#ff7ab8', road:'#c8a6d8', dash:'#ffffff', fore:'#ffe6f0', tuft:'#ffb8d8'}},
+  moon:   {name:'MOON BASE', need:50, far:'moon', prop:'dish', earth:true, craters:true,
+    night:{bands:['#000004','#03030c','#060614','#0a0a1c','#0e0e24','#14142e'], sun:['#9fd8ff','#4aa8ff','#2a7ad0'], stripes:false, stars:true, clouds:false,
+           hillFar:'#3a3a48', hillNear:'#5a5a6a', field:'#6a6a7a', crater:'#4a4a58', prop:'#c8ccd8', road:'#2a2a34', dash:'#9fd8ff', fore:'#5a5a6a', tuft:'#4a4a58'},
+    day:  {bands:['#08081a','#0e0e26','#161632','#1e1e3e','#26264a','#30305a'], sun:['#9fd8ff','#4aa8ff','#2a7ad0'], stripes:false, stars:true, clouds:false,
+           hillFar:'#7a7a8a', hillNear:'#9a9aaa', field:'#b4b4c2', crater:'#8a8a9a', prop:'#eef0f8', road:'#5a5a68', dash:'#ffffff', fore:'#a4a4b4', tuft:'#8a8a9a'}}
 };
+let loc = 'home';
+try { const l = localStorage.getItem('ftf-loc'); if (LOCS[l]) loc = l; } catch (e) {}
+const scene = () => LOCS[loc][tod];
 let tod = 'night';
 try { if (localStorage.getItem('ftf-tod') === 'day') tod = 'day'; } catch (e) {}
 const SUN_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="4" width="4" height="4" fill="#ffd23f"/><rect x="3" y="5" width="6" height="2" fill="#ffd23f"/><rect x="5" y="3" width="2" height="6" fill="#ffd23f"/><rect x="5" y="0" width="2" height="2" fill="#ffd23f"/><rect x="5" y="10" width="2" height="2" fill="#ffd23f"/><rect x="0" y="5" width="2" height="2" fill="#ffd23f"/><rect x="10" y="5" width="2" height="2" fill="#ffd23f"/><rect x="1" y="1" width="2" height="2" fill="#ffd23f"/><rect x="9" y="1" width="2" height="2" fill="#ffd23f"/><rect x="1" y="9" width="2" height="2" fill="#ffd23f"/><rect x="9" y="9" width="2" height="2" fill="#ffd23f"/></svg>';
@@ -655,15 +736,16 @@ function drawTod(){
   // the button shows what you'll switch TO: a sun at night, a moon by day
   $('tod').innerHTML = tod === 'night' ? SUN_ICON : MOON_ICON;
   $('tod').setAttribute('aria-label', tod === 'night' ? 'Switch to day' : 'Switch to night');
-  cv.setAttribute('aria-label', `Pixel art car on a road, ${tod === 'night' ? 'under an 80s sunset at night' : 'on a sunny day'}`);
+  cv.setAttribute('aria-label', `Pixel art car on a road in ${LOCS[loc].name.toLowerCase()}, ${tod === 'night' ? 'at night' : 'on a sunny day'}`);
 }
 $('tod').addEventListener('click', e => { e.stopPropagation(); tod = tod === 'night' ? 'day' : 'night'; try { localStorage.setItem('ftf-tod', tod); } catch (err) {} drawTod(); });
 $('tod').addEventListener('pointerdown', e => e.stopPropagation());
 drawTod();
+renderLocs(); drawTod();
 function cloud(x, y){ const c = '#ffffff'; px(x+3,y,8,1,c); px(x+1,y+1,13,2,c); px(x,y+3,17,2,c); px(x+2,y+5,12,1,'#e3f1ff'); }
 
 function sky(){
-  const SC = SCENES[tod], bands = SC.bands;
+  const SC = scene(), bands = SC.bands;
   for (let y=0; y<62; y++){
     const b = Math.min(5, Math.floor(y/11));
     px(0,y,W,1,bands[b]);
@@ -675,6 +757,7 @@ function sky(){
     if (SC.stripes && y > -2 && (y % 4 === 0 || (y > 6 && y % 4 === 1))) continue;
     px(96+x, sy, 1, 1, y < -10 ? SC.sun[0] : y < 0 ? SC.sun[1] : SC.sun[2]);
   }
+  if (LOCS[loc].earth) [[-12,-14,9,3],[-8,-11,6,4],[4,-18,7,3],[8,-8,5,5],[-16,-4,6,3]].forEach(([x,y,w,h]) => px(96+x, 50+y, w, h, '#4fcf6a'));
   // clouds by day, stars by night
   if (SC.clouds) [[20,10],[120,6],[70,20],[165,16]].forEach(([x,y],i) => cloud(wrap(x - scroll*(.04 + i*.01) - now/900*(1+i%2), W+40) - 20, y));
   if (SC.stars) [[14,6],[40,14],[150,5],[176,18],[122,10],[66,4],[100,3],[186,8]].forEach(([x,y],i)=>{
@@ -689,20 +772,91 @@ function hills(off, base, amp, col, k){
   }
 }
 function palm(x, base){
-  const c = SCENES[tod].palm;
+  const c = scene().prop;
   for (let i=0;i<20;i++) px(x + Math.round(Math.sin(i/7)*2), base - i, 2, 1, c);    // trunk
   const tx = x + 2, ty = base - 20;
   [[-1,0],[1,0],[-.7,.5],[.7,.5],[-.4,-.6],[.4,-.6]].forEach(([dx,dy])=>{
     for (let r=0;r<9;r++) px(tx + dx*r, ty + dy*r + (r*r)/14, 2, 1, c);             // fronds droop
   });
 }
+const hash = n => (Math.imul((n | 0) + 7919, 2654435761) >>> 0);
+function peaks(off, col, cap){                       // snowy mountains with white caps
+  for (let x=0; x<W; x++){
+    const s1 = (x + off) / 46, s2 = (x + off + 17) / 29;
+    const t1 = 1 - Math.abs((s1 - Math.floor(s1)) * 2 - 1), t2 = 1 - Math.abs((s2 - Math.floor(s2)) * 2 - 1);
+    const h = Math.round(4 + 26 * t1 * t1 + 6 * t2);
+    px(x, 62-h, 1, h, col);
+    const c = Math.min(5, h - 17); if (c > 0) px(x, 62-h, 1, c, cap);
+  }
+}
+function skyline(off, col, lights, minH, maxH){      // rooftops with chimneys; windows glow at night
+  for (let x=0; x<W; x++){
+    const sx = Math.floor(x + off), bi = Math.floor(sx / 11), l = sx - bi * 11;
+    if (l === 10) continue;
+    const hh = hash(bi), h = minH + hh % (maxH - minH);
+    px(x, 62-h, 1, h, col);
+    if (l === 2 && hh % 3 === 0) px(x, 62-h-2, 1, 2, col);
+    if (lights && l % 3 === 1) for (let r=0; r<h-3; r+=3) if (hash(bi*31 + r*7 + l) % 3 === 0) px(x, 62-h+2+r, 1, 1, lights);
+  }
+}
+function volcano(cx, base, SC){                     // smoking volcano with a lava glow
+  for (let y=0; y<30; y++){ const half = 4 + Math.round(y * .9), yy = base - 30 + y; px(cx - half, yy, half*2 + 1, 1, SC.hillFar); }
+  px(cx - 4, base - 30, 9, 1, SC.lava); px(cx - 2, base - 29, 2, 6, SC.lava); px(cx + 2, base - 29, 1, 9, SC.lava);
+  for (let i=0; i<5; i++){ const t = (now/1400 + i/5) % 1; disc(Math.round(cx + Math.sin(t*6 + i)*3 + t*8), Math.round(base - 32 - t*24), 2 + Math.round(t*3), SC.smoke); }
+}
+function triangle(cx, top, h, c){ for (let r=0; r<h; r++) px(cx - r, top + r, r*2 + 1, 1, c); }
+function lighthouse(cx, base, SC){                   // striped lighthouse out on the water
+  for (let y=0; y<22; y++) px(cx - 2 - (y > 14 ? 1 : 0), base - 22 + y, 5 + (y > 14 ? 2 : 0), 1, Math.floor(y/4) % 2 ? SC.stripe : SC.tower);
+  px(cx - 3, base - 25, 7, 3, SC.tower); px(cx - 1, base - 27, 3, 2, SC.stripe);
+  if (SC.beam && Math.sin(now/400) > -.3){ const d = Math.sin(now/400) > .5 ? 1 : -1; for (let i=0;i<26;i++) px(cx + d*(4+i), base - 24 - (i>>3), 1, 2 + (i>>2), 'rgba(255,246,160,.35)'); }
+}
+const PROPS = {
+  palm: (x, base) => palm(x, base),
+  pine: (x, base, c, SC) => { px(x+4, base-4, 3, 4, c); triangle(x+5, base-24, 7, c); triangle(x+5, base-18, 8, c); triangle(x+5, base-12, 8, c);
+                              px(x+5, base-24, 1, 1, SC.cap); px(x, base-5, 3, 1, SC.cap); px(x+8, base-5, 3, 1, SC.cap); },
+  fern: (x, base, c) => { px(x+3, base-9, 2, 9, c);
+                          [[-1,-.2],[1,-.2],[-.8,.5],[.8,.5],[-.3,-.9],[.3,-.9],[0,-1]].forEach(([dx,dy]) => { for (let r=0;r<10;r++) px(x+3 + dx*r, base-10 + dy*r + (r*r)/10, 2, 1, c); }); },
+  neonlamp: (x, base, c, SC) => { px(x+2, base-1, 4, 1, c); px(x+3, base-22, 2, 22, c); px(x+3, base-22, 6, 1, c);
+                                  px(x+7, base-21, 4, 3, tod === 'night' ? SC.lights : c); if (tod === 'night') px(x+5, base-18, 8, 1, 'rgba(58,240,255,.35)'); },
+  lollipop: (x, base, c) => { px(x+5, base-14, 1, 14, '#ffffff'); disc(x+5, base-19, 5, c); px(x+3, base-20, 2, 1, '#ffffff'); px(x+6, base-18, 2, 1, '#ffffff'); px(x+4, base-16, 2, 1, '#ffffff'); },
+  dish: (x, base, c) => { px(x+2, base-2, 1, 2, c); px(x+7, base-2, 1, 2, c); px(x+3, base-9, 4, 7, c);
+                          px(x-1, base-15, 12, 2, c); px(x, base-13, 10, 1, c); px(x+2, base-12, 6, 1, c); px(x+5, base-19, 1, 4, c);
+                          if (Math.sin(now/250) > 0) px(x+5, base-20, 1, 1, '#ff3355'); }
+};
+function farLayer(){
+  const L = LOCS[loc], SC = scene();
+  if (L.far === 'peaks'){ peaks(scroll*.1, SC.hillFar, SC.cap); hills(scroll*.3 + 40, 62, 4, SC.hillNear, .09); }
+  else if (L.far === 'volcano'){ volcano(Math.round(wrap(130 - scroll*.06, W+90) - 45), 62, SC); hills(scroll*.3 + 40, 62, 6, SC.hillNear, .11); }
+  else if (L.far === 'city'){ skyline(scroll*.12, SC.hillFar, SC.lights, 12, 30); skyline(scroll*.28 + 300, SC.hillNear, SC.lights2, 5, 14); }
+  else if (L.far === 'sea'){ const SCs = SC; px(0, 52, W, 10, SCs.sea);
+    for (let i=0;i<22;i++){ const x = wrap(i*29 - scroll*.2 + Math.sin(now/600 + i)*2, W); px(x, 54 + (i*3)%7, 3, 1, SCs.foam); }
+    lighthouse(Math.round(wrap(40 - scroll*.05, W+40) - 20), 60, SCs); }
+  else if (L.far === 'moon'){ hills(scroll*.12, 62, 5, SC.hillFar, .12); hills(scroll*.25 + 70, 62, 3, SC.hillNear, .2); }
+  else { hills(scroll*.15, 62, 8, SC.hillFar, .05); hills(scroll*.3 + 40, 62, 4, SC.hillNear, .09); }
+}
+function effects(){
+  const L = LOCS[loc];
+  if (L.fx === 'snow') for (let i=0; i<40; i++){
+    const x = wrap(i*37 + now/60*(1 + (i%3)*.3) - scroll*.8, W), y = wrap(i*23 + now/22*(1 + (i%4)*.2), H);
+    px(x, y, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1, '#ffffff');
+  }
+  if (L.fx === 'ptero'){                              // a pterodactyl glides by now and then
+    const x = Math.round(wrap(now/45 - scroll*.1, W+120) - 30), y = Math.round(16 + Math.sin(now/900)*4), up = Math.floor(now/220) % 2, c = scene().prop;
+    px(x, y, 6, 2, c); px(x+6, y-1, 3, 2, c); px(x+8, y, 2, 1, c);
+    for (let i=1;i<6;i++){ px(x+1-i, y + (up ? -i : i) * .6, 2, 1, c); px(x+4+i, y + (up ? -i : i) * .6, 2, 1, c); }
+  }
+}
 function ground(){
-  const SC = SCENES[tod];
+  const SC = scene();
   px(0,62,W,18,SC.field);                            // field
-  for (let i=0;i<7;i++){ const y = 62 + Math.round((i*i)*.42); px(0,y,W,1,SC.grid); } // 80s grid
-  const go = wrap(scroll*.6, 10);                     // grid lines fan out from the sun and slide with speed
-  for (let i=-14;i<=14;i++) for (let y=62;y<80;y++){ const x = 96 + (i*10 - go) * (.3 + (y-62)/9); if (x>=0 && x<W) px(x,y,1,1,SC.grid); }
-  [10,70,135,180].forEach((p,i)=> palm(wrap(p - scroll*.5, W+40) - 20, 79 - (i%2)*2));
+  if (LOCS[loc].grid){
+    for (let i=0;i<7;i++){ const y = 62 + Math.round((i*i)*.42); px(0,y,W,1,SC.grid); } // 80s grid
+    const go = wrap(scroll*.6, 10);                   // grid lines fan out from the sun and slide with speed
+    for (let i=-14;i<=14;i++) for (let y=62;y<80;y++){ const x = 96 + (i*10 - go) * (.3 + (y-62)/9); if (x>=0 && x<W) px(x,y,1,1,SC.grid); }
+  } else if (LOCS[loc].craters){ for (let i=0;i<7;i++){ const cx = wrap(i*53 - scroll*.7, W+20) - 10, cy = 65 + (i*5) % 11; px(cx-3,cy,7,1,SC.crater); px(cx-2,cy+1,5,1,SC.crater); px(cx-2,cy-1,5,1,SC.tuft); } }
+  else for (let i=0;i<24;i++){ const x = wrap(i*23 - scroll*.7, W+10) - 5; px(x, 64 + (i*5)%14, 2, 1, SC.tuft); }   // field texture
+  const prop = PROPS[LOCS[loc].prop];
+  [10,70,135,180].forEach((p,i)=> prop(wrap(p - scroll*.5, W+40) - 20, 79 - (i%2)*2, SC.prop, SC));
   px(0,80,W,22,SC.road);                             // road
   px(0,80,W,1,'#ff6a1a'); px(0,101,W,1,'#ff6a1a');   // neon curbs
   for (let i=0;i<8;i++){ const x = wrap(i*30 - scroll, 240) - 24; px(x,91,14,2,SC.dash); } // lane dashes
@@ -832,8 +986,7 @@ function frame(t){
   $('spd').textContent = `${phase === 'idle' ? 0 : kmh(lt)} km/h`;
 
   sky();
-  hills(scroll*.15, 62, 8, SCENES[tod].hillFar, .05);
-  hills(scroll*.3 + 40, 62, 4, SCENES[tod].hillNear, .09);
+  farLayer();
   ground();
 
   // exhaust puffs
@@ -849,6 +1002,7 @@ function frame(t){
 
   const bob = phase === 'idle' ? (calm ? 0 : Math.round(Math.sin(t/600)*.6)) : (Math.sin(t/60) > 0 ? 0 : -1);
   car(bob, phase !== 'idle');
+  effects();
 
   // time jump: lightning, rings, then white-out
   if (phase === 'warp' && !calm){
