@@ -19,6 +19,7 @@ A cute pixel-art time machine built for **WICS Hack to the Future**. Press start
 | **2. Floor it** | Depends on the mode you pick on the side: **Wiggle** (move your mouse or drag your finger as fast as you can), **Click** (click or tap as fast as you can), or **Word** (type chill sentences one word at a time). You get **5 seconds** (10 for Word), and in Wiggle and Click mashing keys counts too. |
 | **3. Time jump** | Lightning, a white flash, and you're there. Your average speed picks the year. |
 | **4. Postcard** | A pop-up shows a fun fact from that year. Hit **DRIVE AGAIN** to keep travelling. |
+| **5. Passport** | Every new year you land on gets stamped into your **time-travel passport** under the game. Collect them all, and click any stamp to reread its postcard. |
 
 ---
 
