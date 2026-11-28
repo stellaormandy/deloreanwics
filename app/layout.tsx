@@ -7,7 +7,7 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Time Drive',
+  title: 'Hack to the Future',
   description: 'A pixel-art time-travel game for WICS',
   generator: 'v0.app',
 }

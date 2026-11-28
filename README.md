@@ -1,302 +1,107 @@
-# Hackathon Boilerplate - Next.js + Tailwind CSS
+# ⚡ Hack to the Future: Time Drive
 
-A ready-to-use boilerplate for hackathon projects using Next.js (Node.js framework) and Tailwind CSS.
+> *Where we're going, we don't need dial-up.*
 
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Node.js** (v18 or higher) - [Download here](https://nodejs.org/)
-- **npm** or **yarn** (comes with Node.js)
-- A code editor (we recommend [VS Code](https://code.visualstudio.com/))
-
-### Installation
-
-1. **Clone or download this repository**
-   ```bash
-   git clone <your-repo-url>
-   cd hackathon-boilerplate
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Run the development server**
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
-
-4. **Open your browser**
-   
-   Navigate to [http://localhost:3000](http://localhost:3000) to see your app!
-
-## 📁 Project Structure
+A cute pixel-art time machine built for **WICS Hack to the Future**. Press start, wiggle your mouse like your flux is on the line, and the faster you go, the further back in time you land. You arrive with a postcard: a fun fact from the year you crashed into.
 
 ```
-hackathon-boilerplate/
-├── app/                    # Application pages and routes
-│   ├── page.tsx           # Home page (/)
-│   ├── about/             # About page (/about)
-│   ├── layout.tsx         # Root layout (wraps all pages)
-│   └── globals.css        # Global styles + Tailwind config
-├── components/            # Reusable React components
-│   ├── ui/               # UI components (buttons, cards, etc.)
-│   └── navbar.tsx        # Example navigation component
-├── lib/                   # Utility functions and helpers
-│   └── utils.ts          # Helper functions
-├── public/               # Static files (images, fonts, etc.)
-└── README.md             # This file!
+   1955 ◄━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2022
+   flat out                       wiggle harder                  barely moving
 ```
 
-## 🎨 Using Tailwind CSS
+---
 
-Tailwind CSS is a utility-first CSS framework. Instead of writing custom CSS, you use pre-built classes.
+## 🕹️ How to play
 
-### Basic Examples
+| Step | What happens |
+|---|---|
+| **1. Ignition** | Hit **START** (or press space). The engine turns over and the wheels start to spin. |
+| **2. Floor it** | Move your mouse or drag your finger as fast as you can for **5 seconds**. Mashing keys counts too. |
+| **3. Time jump** | Lightning, a white flash, and you're there. Your average speed picks the year. |
+| **4. Postcard** | A pop-up shows a fun fact from that year. Hit **DRIVE AGAIN** to keep travelling. |
 
-```tsx
-// Button with Tailwind classes
-<button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
-  Click Me
-</button>
+---
 
-// Card layout
-<div className="bg-white shadow-lg rounded-lg p-6">
-  <h2 className="text-2xl font-bold mb-4">Card Title</h2>
-  <p className="text-gray-600">Card content goes here</p>
-</div>
+## 🚗 Fire up the time machine (run it locally)
 
-// Responsive grid
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-  {/* Items will be 1 column on mobile, 2 on tablet, 3 on desktop */}
-</div>
-```
-
-### Common Tailwind Classes
-
-- **Spacing**: `p-4` (padding), `m-4` (margin), `gap-4` (gap)
-- **Colors**: `bg-blue-500`, `text-red-600`, `border-gray-300`
-- **Typography**: `text-xl`, `font-bold`, `text-center`
-- **Layout**: `flex`, `grid`, `items-center`, `justify-between`
-- **Responsive**: `md:text-lg`, `lg:grid-cols-3` (prefix with breakpoint)
-
-[Full Tailwind Documentation](https://tailwindcss.com/docs)
-
-## 🛠️ Building Your Web App
-
-### 1. Creating New Pages
-
-Create a new folder in the `app/` directory:
-
-```tsx
-// app/projects/page.tsx
-export default function ProjectsPage() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold">My Projects</h1>
-      <p className="mt-4">List your projects here!</p>
-    </div>
-  )
-}
-```
-
-This automatically creates a route at `/projects`
-
-### 2. Creating Components
-
-Create reusable components in the `components/` folder:
-
-```tsx
-// components/project-card.tsx
-export function ProjectCard({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h3 className="text-xl font-bold">{title}</h3>
-      <p className="text-gray-600 mt-2">{description}</p>
-    </div>
-  )
-}
-```
-
-Use it in your pages:
-
-```tsx
-import { ProjectCard } from '@/components/project-card'
-
-export default function Page() {
-  return <ProjectCard title="My Project" description="Description here" />
-}
-```
-
-### 3. Adding Interactivity
-
-Use React hooks for interactive features:
-
-```tsx
-'use client' // Add this for client-side interactivity
-
-import { useState } from 'react'
-
-export default function Counter() {
-  const [count, setCount] = useState(0)
-  
-  return (
-    <div>
-      <p>Count: {count}</p>
-      <button 
-        onClick={() => setCount(count + 1)}
-        className="bg-blue-500 text-white px-4 py-2 rounded"
-      >
-        Increment
-      </button>
-    </div>
-  )
-}
-```
-
-### 4. Fetching Data
-
-Fetch data from APIs:
-
-```tsx
-// Server Component (default)
-export default async function DataPage() {
-  const res = await fetch('https://api.example.com/data')
-  const data = await res.json()
-  
-  return <div>{/* Display your data */}</div>
-}
-
-// Client Component
-'use client'
-import { useEffect, useState } from 'react'
-
-export default function ClientDataPage() {
-  const [data, setData] = useState(null)
-  
-  useEffect(() => {
-    fetch('https://api.example.com/data')
-      .then(res => res.json())
-      .then(setData)
-  }, [])
-  
-  return <div>{/* Display your data */}</div>
-}
-```
-
-### 5. Adding API Routes
-
-Create API endpoints in `app/api/`:
-
-```tsx
-// app/api/hello/route.ts
-export async function GET() {
-  return Response.json({ message: 'Hello from API!' })
-}
-
-export async function POST(request: Request) {
-  const body = await request.json()
-  // Process the data
-  return Response.json({ success: true })
-}
-```
-
-Access at: `http://localhost:3000/api/hello`
-
-## 🎯 Hackathon Tips
-
-1. **Start Simple**: Get a basic version working first, then add features
-2. **Use Components**: Break your UI into reusable components
-3. **Mobile First**: Design for mobile, then enhance for desktop
-4. **Git Commits**: Commit often with clear messages
-5. **Environment Variables**: Use `.env.local` for API keys (never commit this file!)
-
-## Adding Environment Variables
-
-Create a `.env.local` file:
-
-```
-NEXT_PUBLIC_API_KEY=your_api_key_here
-DATABASE_URL=your_database_url
-```
-
-Use in your code:
-
-```tsx
-const apiKey = process.env.NEXT_PUBLIC_API_KEY // Client-side
-const dbUrl = process.env.DATABASE_URL // Server-side only
-```
-
-## 📦 Useful Packages
-
-Install additional packages as needed:
+You need [Node.js](https://nodejs.org/) 18 or newer.
 
 ```bash
-### Icons
-npm install lucide-react
-
-### Forms
-npm install react-hook-form
-
-### HTTP requests
-npm install axios
-
-### Date handling
-npm install date-fns
-```
-
-## 🚢 Deployment
-
-### Deploy to Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Go to [vercel.com](https://vercel.com)
-3. Import your repository
-4. Click "Deploy"
-
-Your app will be live in minutes!
-
-## 📚 Resources
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [React Documentation](https://react.dev)
-- [MDN Web Docs](https://developer.mozilla.org/)
-
-## 🆘 Common Issues
-
-**Port already in use?**
-```bash
-### Kill the process on port 3000
-npx kill-port 3000
-```
-
-**Styles not updating?**
-```bash
-### Clear Next.js cache
-rm -rf .next
+git clone https://github.com/stellaormandy/deloreanwics
+cd deloreanwics
+npm install
 npm run dev
 ```
 
-**Module not found?**
-```bash
-### Reinstall dependencies
-rm -rf node_modules
-npm install
+Then set your destination to **http://localhost:3000**. The home page drops you straight into the game.
+
+---
+
+## 📅 Change the timeline (edit the facts)
+
+All the postcards live in **`public/facts.csv`**, a normal spreadsheet file. You don't have to touch any code.
+
+1. Open `public/facts.csv` in Google Sheets, Excel or Numbers.
+2. Keep the three column headings exactly as they are: **`year`**, **`title`**, **`fact`**.
+3. Add, edit or delete rows. One row is one postcard.
+4. Save or export it as **CSV** with the same name, and refresh the page.
+
+| year | title | fact |
+|---|---|---|
+| 1969 | One small step | Apollo 11 landed on the Moon. Margaret Hamilton led the team that wrote the onboard flight software... |
+
+The timeline stretches itself to fit your data. If your oldest fact is 1900, flat out takes you to 1900.
+
+**Players can bring their own facts too.** Under the game, a **Load your own facts (.csv)** button lets anyone load their own spreadsheet. It only changes their own browser.
+
+### Where to find good facts
+
+- Wikipedia's year pages, like *1985 in science* or *1977 in spaceflight*
+- [NASA History](https://www.nasa.gov/history/) for space firsts
+- [Computer History Museum timeline](https://www.computerhistory.org/timeline/) for tech milestones
+- The Smithsonian and national science museums for inventions and "firsts"
+
+Check every fact against a second source before it goes in. A time traveller with wrong facts is just a liar with a car.
+
+---
+
+## 🔧 Under the hood
+
+| Part | How it works |
+|---|---|
+| **Pixel art** | Everything is drawn on a tiny 192×108 canvas, then stretched with `image-rendering: pixelated` so every pixel turns into a chunky block. |
+| **Animation** | `requestAnimationFrame` redraws about 60 times a second. Wheel spin and road scroll speed up with your mouse. |
+| **Speedometer** | A `pointermove` listener adds up the distance between mouse positions. Total distance ÷ 5 seconds = your average speed. |
+| **Time circuits** | Speed maps along a straight line from your newest fact (slow) to your oldest (flat out). The closest fact wins, with a little random wobble so repeat trips vary. |
+| **Postcards** | `facts.csv` is fetched when the page loads. If it can't load, a backup copy of the facts built into the page is used. |
+
+### 🗺️ Map of the time stream
+
+```
+deloreanwics/
+├── public/
+│   ├── time-drive.html               ← the whole game (HTML + CSS + JS in one file)
+│   ├── facts.csv                     ← the postcards: edit me!
+│   └── hack-to-the-future-logo.png   ← event logo used as the title
+├── app/
+│   ├── page.tsx                      ← home page, sends you to the game
+│   └── layout.tsx                    ← page title and wrapper
+└── README.md                         ← you are here (in this timeline)
 ```
 
-## 🎉 Good Luck!
+---
 
-You're all set! Start building your amazing hackathon project. Remember:
-- **Build fast, iterate faster**
-- **Focus on core features first**
-- **Don't be afraid to ask for help**
-- **Have fun!**
+## 🚀 Next stops on the roadmap
 
-Happy hacking! 🚀
+- [ ] Make it installable as a phone app (PWA)
+- [ ] Engine sounds and a time-jump *zap*
+- [ ] A high-score board for the furthest trip
+- [ ] More postcards from more decades
+
+---
+
+## 👩‍💻 The crew
+
+Built by our team at the **WICS Hack to the Future** vibe coding night, November 2026.
+
+> Great Scott! If you made it this far, go play it.

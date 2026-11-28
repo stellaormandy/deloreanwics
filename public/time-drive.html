@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Time Drive</title>
+<title>Hack to the Future</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 "VT323",monosp
   background:linear-gradient(180deg,#ffffff 0%,#d9f3ff 38%,#6f8fe0 50%,#2a3f8f 54%,#bfe8ff 72%,#ffffff 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(3px 3px 0 var(--pink)) drop-shadow(0 0 14px rgba(255,79,154,.45))}
+.logo h1 img{display:block;width:min(620px,100%);height:auto;margin:0 auto;filter:drop-shadow(0 0 22px rgba(255,140,40,.35))}
 .logo .tag{display:block;margin-top:10px;font:clamp(10px,2vw,14px)/1.4 "Press Start 2P",monospace;color:var(--sun);text-shadow:2px 2px 0 #7a2050}
 .sub{text-align:center;margin:8px 0 22px;font-size:22px;color:#e7c9ff}
 .cab{background:linear-gradient(#3b1f5e,var(--panel));padding:clamp(10px,2vw,18px);border-radius:14px;border:3px solid #5b3585;box-shadow:0 8px 0 #120820,0 0 40px rgba(255,79,154,.18)}
@@ -44,6 +45,10 @@ canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;imag
 .how h3{font:13px/1.5 "Press Start 2P",monospace;margin:0 0 6px;color:var(--sun)}
 .how p{margin:0;font-size:19px;line-height:1.25}
 footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
+.src{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:22px;font-size:19px;color:#e7c9ff}
+.up{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px dashed #ff9ccc;border-radius:6px;cursor:pointer;color:var(--sun)}
+.up:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
 /* popup */
 .veil{position:fixed;inset:0;background:rgba(14,7,22,.7);display:none;place-items:center;padding:16px;z-index:5}
 .veil.on{display:grid}
@@ -64,7 +69,7 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><h1>TIME DRIVE</h1><span class="tag">AN 80s TIME MACHINE</span></div>
+  <div class="logo"><h1><img src="hack-to-the-future-logo.png" alt="Hack to the Future" width="1200" height="426"></h1><span class="tag">AN 80s TIME MACHINE</span></div>
   <p class="sub">The faster you wiggle, the further back you go.</p>
 
   <div class="cab">
@@ -85,7 +90,8 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
     <div><h3>2. Wiggle</h3><p>Move your mouse or drag your finger as fast as you can for 5 seconds.</p></div>
     <div><h3>3. Arrive</h3><p>Your speed picks a year between 1955 and today, and a postcard from then pops up.</p></div>
   </div>
-  <footer>Made for the WICS vibe coding night</footer>
+  <p class="src"><span id="src">Using the built-in facts.</span><label class="up">Load your own facts (.csv)<input type="file" accept=".csv,text/csv" id="file"></label></p>
+  <footer>Made for WICS Hack to the Future</footer>
 </div>
 
 <div class="veil" id="veil">
@@ -104,8 +110,8 @@ footer{text-align:center;margin-top:24px;font-size:17px;opacity:.7}
 <script>
 {
 const NOW = 2026, DRIVE_MS = 5000, MAX_SPEED = 3000; // px per second that counts as "flat out"
-const OLDEST = 1955, NEWEST = 2022;                  // the timeline you can reach
-const FACTS = [
+// Facts come from facts.csv (columns: year,title,fact). This list is the backup if that file can't load.
+let FACTS = [
   {y:2022,h:"Postcards from deep space",t:"The James Webb Space Telescope sent back its first full-colour images. Its main mirror is 6.5 m across, made of 18 gold-coated hexagons that unfolded in space like origami. It works about 1.5 million km from Earth, where it can see light from some of the first galaxies ever formed."},
   {y:2019,h:"Say cheese, black hole",t:"Scientists revealed the first ever image of a black hole, in the galaxy M87. Telescopes all over the world were linked together to act like one Earth-sized telescope. Computer scientist Katie Bouman helped develop the algorithms that turned the data into that glowing orange ring."},
   {y:2016,h:"Everyone went outside",t:"Pokémon Go launched and suddenly millions of people were wandering parks, streets and campuses staring at their phones. It was the moment augmented reality went mainstream, and it became one of the fastest-downloaded apps ever."},
@@ -131,10 +137,45 @@ const FACTS = [
   {y:1963,h:"Hey, it's Valentina",t:"Valentina Tereshkova became the first woman in space. She orbited Earth 48 times over almost three days, and she is still the only woman ever to have flown a solo space mission."},
   {y:1955,h:"Black Sunday",t:"Disneyland opened in California, and day one was chaos. Thousands of people showed up with fake tickets, it was so hot that the fresh asphalt went soft under people's heels, and some rides broke down. Adult admission was $1."}
 ];
+let OLDEST, NEWEST;                                  // the timeline you can reach, worked out from the facts
+function useFacts(list, label){
+  FACTS = list.slice().sort((a,b) => b.y - a.y);
+  NEWEST = FACTS[0].y; OLDEST = FACTS[FACTS.length-1].y;
+  document.getElementById('src').textContent = `${label}: ${FACTS.length} facts, ${OLDEST} to ${NEWEST}.`;
+}
+// small CSV reader that handles "quoted, text" and "" inside quotes
+function parseCSV(text){
+  const rows = [[]]; let cell = '', q = false;
+  for (let i=0; i<text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"' && text[i+1] === '"'){ cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ','){ rows[rows.length-1].push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i+1] === '\n') i++; rows[rows.length-1].push(cell); cell = ''; rows.push([]); }
+    else cell += ch;
+  }
+  rows[rows.length-1].push(cell);
+  const head = rows.shift().map(h => h.trim().toLowerCase().replace(/^\ufeff/, ''));
+  const iy = head.indexOf('year'), ih = head.indexOf('title'), it = head.indexOf('fact');
+  if (iy < 0 || it < 0) throw new Error('The first row needs the headings year, title and fact.');
+  return rows.map(r => ({y: parseInt(r[iy], 10), h: (r[ih] || '').trim(), t: (r[it] || '').trim()}))
+             .filter(f => Number.isFinite(f.y) && f.y <= NOW && f.t);
+}
+useFacts(FACTS, 'Built-in facts');
+fetch('facts.csv').then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
+  const list = parseCSV(txt); if (list.length) useFacts(list, 'Loaded facts.csv');
+}).catch(() => {});
+document.getElementById('file').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then(txt => {
+    try { const list = parseCSV(txt); if (!list.length) throw new Error('No rows with a year and a fact.'); useFacts(list, `Loaded ${file.name}`); }
+    catch (err) { document.getElementById('src').textContent = `Couldn't read ${file.name}. ${err.message}`; }
+  });
+});
 // speed (px/s) -> how many years back (linear across the timeline) -> nearest fact
 const pick = (avg, jitter=0) => {
   const t = Math.min(1, avg / MAX_SPEED);
-  const target = NEWEST - t * (NEWEST - OLDEST) + jitter;
+  const target = NEWEST - t * (NEWEST - OLDEST) + jitter * Math.max(1, (NEWEST - OLDEST) / 70);
   let best = FACTS[0], bd = 1e9;
   for (const f of FACTS) { const d = Math.abs(f.y - target); if (d < bd) { bd = d; best = f; } }
   return best;
